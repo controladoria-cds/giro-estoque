@@ -15,6 +15,7 @@ export function renderApp() {
           <button id="config-toggle" class="topbar-button topbar-data config-toggle" type="button" aria-controls="config-grid" aria-expanded="false" title="Abrir configuração">${svgIcon('adjust')}<span>Abrir configuração</span></button>
           <button id="generate-panel" class="topbar-button topbar-data generate-panel" type="button" title="Baixa o painel-giro-estoque.html com os dados atuais, para publicar no SharePoint">${svgIcon('download')}<span>Gerar painel</span></button>
           <button id="install-app" class="topbar-button install-button" type="button" hidden>${svgIcon('download')}<span>Instalar app</span></button>
+          <button id="migrate-data" class="topbar-button" type="button" hidden title="Traz o que você salvou no endereço antigo (bwernerdev.github.io)">${svgIcon('upload')}<span>Trazer dados do endereço antigo</span></button>
           <button id="theme-toggle" class="topbar-button theme-toggle" type="button" aria-pressed="false">${svgIcon('moon')}<span>Modo escuro</span></button>
         </div>
       </header>

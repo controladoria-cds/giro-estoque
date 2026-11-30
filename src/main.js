@@ -13,10 +13,12 @@ import { createOverview } from './ui/overview.js';
 import { createExport } from './ui/export.js';
 import { createImporter } from './ui/importer.js';
 import { createShortcuts } from './ui/shortcuts.js';
+import { setupMigrate } from './ui/migrate.js';
 
 const app = typeof document !== 'undefined' ? document.querySelector('#app') : null;
 if (app) {
   app.innerHTML = renderApp();
+  setupMigrate(document.getElementById('migrate-data'));
   const ui = createContext();
   const { el } = ui;
   // Painel publicado (painel-giro-estoque.html, src/panel/): dados embutidos, só consulta.

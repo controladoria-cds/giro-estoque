@@ -51,6 +51,7 @@ const APP_SHELL = [
   './src/ui/markup.js',
   './src/ui/motion.js',
   './src/ui/overview.js',
+  './src/ui/migrate.js',
   './src/ui/preferences.js',
   './src/ui/selectors.js',
   './src/ui/shortcuts.js',
