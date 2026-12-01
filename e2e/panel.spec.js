@@ -65,8 +65,14 @@ test('painel dentro de quadro isolado (SharePoint): aviso e sem exportar', async
   const errors = [];
   host.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await host.setViewportSize({ width: 1400, height: 900 });
-  await host.setContent('<iframe sandbox="allow-scripts" style="width:1380px;height:880px;border:0"></iframe>');
-  await host.locator('iframe').evaluate((frame, srcdoc) => { frame.srcdoc = srcdoc; }, html);
+  // Hospedeiro e painel em URLs reais: setContent (about:blank) + srcdoc com sandbox derruba o Chrome (has_site_).
+  // O atributo sandbox continua valendo: o painel roda em origem opaca, como no SharePoint.
+  await context.route('**/host-frame.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<iframe src="panel-frame.html" sandbox="allow-scripts" style="width:1380px;height:880px;border:0"></iframe>',
+  }));
+  await context.route('**/panel-frame.html', route => route.fulfill({ contentType: 'text/html', body: html }));
+  await host.goto('host-frame.html');
   const frame = host.frameLocator('iframe');
   await expect(frame.locator('#results-section')).toBeVisible();
   await expect(cards(frame)).toHaveCount(1);
