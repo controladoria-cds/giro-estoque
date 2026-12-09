@@ -89,7 +89,6 @@ html[data-summary="collapsed"] .money-kpi small {
   min-width: 0;
   padding: var(--s3) var(--s4);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--tone-line, var(--accent));
   border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-1);

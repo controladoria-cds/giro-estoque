@@ -41,8 +41,8 @@ export function createMotion(ui) {
     shell.classList.add('is-entering');
     setTimeout(() => shell.classList.remove('is-entering'), 1400);
   }
-  // Cartões inclinam na direção do cursor e um brilho acompanha o mouse. O script só
-  // informa a posição (--rx, --ry, --mx, --my); o efeito e o hover ficam no CSS.
+  // Cartões inclinam na direção do cursor. O script só
+  // informa a posição (--rx, --ry); o efeito e o hover ficam no CSS.
   // O movimento só é escutado enquanto o cursor está sobre um cartão: no resto da página,
   // mover o mouse não roda nenhum script nem pede quadro novo ao navegador.
   const tiltSelector = '.summary-card:not(:disabled), .money-kpi';
@@ -59,8 +59,6 @@ export function createMotion(ui) {
     const y = Math.min(1, Math.max(0, (tiltEvent.clientY - box.top) / box.height));
     card.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
     card.style.setProperty('--ry', `${((x - 0.5) * 8).toFixed(2)}deg`);
-    card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-    card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
   }
   function trackTilt(event) {
     tiltEvent = event;
@@ -72,7 +70,7 @@ export function createMotion(ui) {
     tiltEvent = null;
     if (!tiltCard) return;
     tiltCard.removeEventListener('pointermove', trackTilt);
-    ['--rx', '--ry', '--mx', '--my'].forEach(name => tiltCard.style.removeProperty(name));
+    ['--rx', '--ry'].forEach(name => tiltCard.style.removeProperty(name));
     tiltCard = null;
   }
   const overviewArea = el('#overview');

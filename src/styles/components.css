@@ -265,8 +265,8 @@ input[type="checkbox"] {
   align-items: center;
   gap: 6px;
   padding: 2px 8px;
-  border-radius: var(--r-pill);
-  background: var(--tone-bg, var(--neutral-bg));
+  border-radius: var(--r-sm);
+  background: var(--neutral-bg);
   color: var(--tone-fg, var(--neutral-fg));
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -296,13 +296,12 @@ input[type="checkbox"] {
 }
 
 /* ── Avisos ─────────────────────────────────────────────────────────────────────
-   Um só padrão: superfície com filete de cor à esquerda.                        */
+   Um só padrão: superfície com borda neutra; o estado vai no texto.                     */
 .message,
 .insight-strip {
   margin: 0 0 var(--s3);
   padding: var(--s3) var(--s4);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--tone-line, var(--neutral-line));
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text-muted);

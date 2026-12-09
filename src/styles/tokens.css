@@ -78,7 +78,6 @@
 
   /* Barra superior (clara; no escuro herda as superfícies do tema) */
   --topbar-bg: #fff;
-  --topbar-glass: rgba(255, 255, 255, .78);
   --topbar-line: var(--line);
   --topbar-text: var(--text-strong);
   --topbar-muted: var(--text-muted);
@@ -167,7 +166,6 @@ html[data-theme="dark"] {
   --button-hover: #353b46;
 
   --topbar-bg: #1e2128;
-  --topbar-glass: rgba(30, 33, 40, .8);
 
   --danger-fg: #f07a7a;
   --danger-bg: #2e1f21;

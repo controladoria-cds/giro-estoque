@@ -68,19 +68,6 @@
   isolation: isolate;
 }
 
-/* Filete superior com o tom da ação. */
-.summary-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--tone-line, var(--line-strong));
-}
-
-.summary-card.total::before {
-  background: var(--accent);
-}
-
 /* Altura de duas linhas de rótulo: todos os cartões ficam iguais sem esticar a linha do atalho. */
 .kpi-head {
   display: flex;
@@ -99,14 +86,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: var(--r-sm);
-  background: var(--tone-bg, var(--neutral-bg));
-  color: var(--tone-fg, var(--neutral-fg));
-}
-
-.summary-card.total .kpi-icon {
-  background: var(--info-bg);
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 .kpi-svg {

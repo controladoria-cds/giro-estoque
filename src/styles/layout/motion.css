@@ -106,27 +106,9 @@
   to { background-position: -100% 0; }
 }
 
-/* ── Hover: inclinação, brilho e ícones ─────────────────────────────────────────
-   main.js informa a posição do cursor no cartão (--rx/--ry em graus, --mx/--my em %).
+/* ── Hover: inclinação e ícones ─────────────────────────────────────────
+   main.js informa a posição do cursor no cartão (--rx/--ry em graus).
    Tudo fica dentro de "no-preference": com movimento reduzido nada inclina nem gira. */
-.summary-card::after,
-.money-kpi::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--tone-line, var(--accent)) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--dur-slow) ease;
-  pointer-events: none;
-}
-
-.summary-card.summary-filter:hover:not(:disabled)::after,
-.money-kpi:hover::after {
-  opacity: 1;
-}
-
 .kpi-icon,
 .upload-icon .ui-icon {
   transition: transform var(--dur-slow) cubic-bezier(.34, 1.56, .64, 1);

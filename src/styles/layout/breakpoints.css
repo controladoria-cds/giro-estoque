@@ -10,14 +10,12 @@
     --content-share: 96%;
   }
 
-  /* Barra superior fixa e translúcida: o conteúdo passa desfocado por baixo. */
+  /* Barra superior fixa, fundo sólido. */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--topbar-glass);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
-    backdrop-filter: saturate(1.6) blur(14px);
+    background: var(--surface);
   }
 
   .table-tools {

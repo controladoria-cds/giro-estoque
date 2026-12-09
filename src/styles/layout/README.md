@@ -10,8 +10,8 @@ A estrutura da página, em partes. `../index.css` importa na ordem abaixo, entre
 | `config.css` | Configuração (aba, mapeamento, critérios) |
 | `overview.css` | Visão geral: cartões de ação (`--summary-cols`/`--summary-lead`), atalho de itens sem ação, gráfico por tempo sem requisição |
 | `table-tools.css` | Barra da tabela: filtros, aviso de ocultos, menu Exibir, pesquisa, contador, filtros ativos (etiquetas `.active-chips`), rodapé e paginação |
-| `breakpoints.css` | ≥1024 px (página rola inteira, topbar fixa e translúcida), ≥1700 px (detalhes ao lado), <1024, <1180, <720 e <480 px |
-| `motion.css` | Movimento (entrada após importar, linhas novas, View Transitions), esqueleto de carregamento, hover (inclinação e brilho dos cartões com `--rx/--ry/--mx/--my` de `src/ui/motion.js`) |
+| `breakpoints.css` | ≥1024 px (página rola inteira, topbar fixa de fundo sólido), ≥1700 px (detalhes ao lado), <1024, <1180, <720 e <480 px |
+| `motion.css` | Movimento (entrada após importar, linhas novas, View Transitions), esqueleto de carregamento, hover (inclinação dos cartões com `--rx/--ry` de `src/ui/motion.js`) |
 | `attach.css` | Campos de anexo da tela inicial (`.attach-field`, estados por `data-state`, número do passo `.attach-step`) |
 | `panel.css` | Modo painel publicado (`html[data-panel]`): esconde importar, configurar e Excel |
 
