@@ -13,6 +13,7 @@ A estrutura da página, em partes. `../index.css` importa na ordem abaixo, entre
 | `breakpoints.css` | ≥1024 px (página rola inteira, topbar fixa de fundo sólido), ≥1700 px (detalhes ao lado), <1024, <1180, <720 e <480 px |
 | `motion.css` | Movimento (entrada após importar, linhas novas, View Transitions), esqueleto de carregamento, hover (inclinação dos cartões com `--rx/--ry` de `src/ui/motion.js`) |
 | `attach.css` | Campos de anexo da tela inicial (`.attach-field`, estados por `data-state`, número do passo `.attach-step`) |
+| `views.css` | Abas, trilho de ferramentas, evolução e ranking por local |
 | `panel.css` | Modo painel publicado (`html[data-panel]`): esconde importar, configurar e Excel |
 
 Arquivo novo: `@import` em `../index.css` na posição certa e entrada no `APP_SHELL` de `../../../service-worker.js` (o teste de regressão avisa).

@@ -44,6 +44,20 @@ export async function loadSavedImport(idb) {
   return data?.version === SAVED_IMPORT_VERSION ? data : null;
 }
 
+// Histórico para o gráfico de evolução: um ponto por dia do relatório (o mais novo vale).
+const HISTORY_KEY = 'historico';
+export function mergeHistory(list, entry) {
+  return [...(list ?? []).filter(item => item.day !== entry.day), entry]
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .slice(-12);
+}
+
+export async function recordHistory(entry, idb) {
+  const list = mergeHistory(await withStore('readonly', store => store.get(HISTORY_KEY), idb), entry);
+  await withStore('readwrite', store => store.put(list, HISTORY_KEY), idb);
+  return list;
+}
+
 export function clearSavedImport(idb) {
-  return withStore('readwrite', store => store.delete(KEY), idb);
+  return withStore('readwrite', store => store.clear(), idb);
 }

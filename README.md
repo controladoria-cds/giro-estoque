@@ -17,6 +17,8 @@ App web local: importa `.xlsx`/`.csv` (relatório Analítico, BBOG6656 ou estoqu
 - Linhas vazias e totais identificados (`Total`, `Subtotal`, `Total geral`, `Soma`) sem código são ignorados; sem identificação, ficam para revisão com a linha original.
 
 ## Tela
+- **Duas telas** (abas no topo): **Visão geral** e **Itens** (tabela e detalhes). Clicar num cartão, numa faixa de dias ou num local abre Itens já filtrado. Ferramentas (trocar arquivo, SNAC0540, configurar, gerar painel, tema) no trilho à esquerda.
+- **Evolução**: valor parado (180+ dias) por data do relatório (data do arquivo), até 12 pontos, guardado no navegador; o × apaga. Não aparece no painel publicado. **Ranking**: 5 locais com mais valor parado.
 - **Resumo** (recolhível, escolha salva): valor total do estoque (Vl Saldo; com filtro de posição, só dela) e, no Analítico com valor, **Parado há 180 dias ou mais** (saldo > 0, 180+ dias sem requisição, fora dos locais 1 e 298) e **Em locais obsoletos (1 e 298)**.
 - **Cartões** por ação (contagem, valor, % do total) e **Itens com ação**; filtram a tabela. Itens sem ação: atalho **Ver N itens sem ação**.
 - Gráfico **Tempo sem requisição**: valor em 0-89, 90-179, 180-364 e 365+ dias (180+ em amarelo/vermelho, com %). Clicar filtra (itens ocultos entram). Sem coluna de valor, indicadores e gráfico somem.

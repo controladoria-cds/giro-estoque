@@ -6,7 +6,7 @@
    Visual de painel: Segoe UI no texto, Manrope (embutida) em títulos e números,
    cinzas neutros, cantos de 6/8 px e superfícies com borda fina e sombra leve.
 
-   Regra de cor: o azul da marca (--accent) marca a ação principal, o foco e o
+   Regra de cor: o verde da marca (--accent) marca a ação principal, o foco e o
    selecionado (--ring). Estados de negócio usam os tons semânticos (danger,
    warning, success, info, neutral).
 ────────────────────────────────────────────────────────────────────────────── */
@@ -32,8 +32,8 @@
   --s7: 48px;
 
   /* Forma */
-  --r-sm: 6px;
-  --r-md: 8px;
+  --r-sm: 10px;
+  --r-md: 16px;
   --r-pill: 999px;
 
   /* Altura dos controles */
@@ -46,12 +46,12 @@
   --ease-out: cubic-bezier(.22, 1, .36, 1);
 
   /* Superfícies */
-  --bg: #f6f7f9;
+  --bg: #f2f5f3;
   --surface: #fff;
-  --surface-2: #f9fafb;
-  --surface-hover: #f1f3f5;
-  --surface-selected: #eef3fd;
-  --ring: #2f5bd3;
+  --surface-2: #f8faf9;
+  --surface-hover: #edf2ef;
+  --surface-selected: #e4f2eb;
+  --ring: #0f6b4f;
 
   /* Texto */
   --text: #1f2328;
@@ -60,21 +60,21 @@
   --text-faint: #6b7280;
 
   /* Linhas */
-  --line: #e2e5ea;
-  --line-strong: #c9ced6;
+  --line: #e0e7e3;
+  --line-strong: #c6d1cb;
   --control-border: #7f8692; /* >= 3:1 em surface, surface-2 e bg (WCAG 1.4.11); teste de contraste */
-  --line-soft: #eef0f3;
+  --line-soft: #ecf1ee;
 
   /* Marca */
-  --accent: #2f5bd3;
-  --accent-hover: #2749ad;
+  --accent: #0f6b4f;
+  --accent-hover: #0b533d;
   --accent-ink: #fff;
-  --accent-text: #2f5bd3;
-  --focus: #2f5bd3;
+  --accent-text: #0f6b4f;
+  --focus: #0f6b4f;
 
   /* Botão secundário: preenchido, sem borda (como no app do RPA) */
-  --button-bg: #e8ebef;
-  --button-hover: #dde1e7;
+  --button-bg: #e7ede9;
+  --button-hover: #dae3de;
 
   /* Barra superior (clara; no escuro herda as superfícies do tema) */
   --topbar-bg: #fff;
@@ -86,7 +86,7 @@
   --topbar-btn-hover: var(--button-hover);
 
   /* Medidas de layout */
-  --topbar-h: 52px;
+  --topbar-h: 60px;
   --dock-w: 360px;
 
   /* Tons semânticos */
@@ -139,33 +139,33 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   /* Camadas com degrau visível: fundo mais escuro, superfícies mais claras. */
-  --bg: #111317;
-  --surface: #1e2128;
-  --surface-2: #262a33;
-  --surface-hover: #2d323c;
-  --surface-selected: #222c40;
-  --ring: #6b93f0;
+  --bg: #0f1512;
+  --surface: #171f1b;
+  --surface-2: #1d2722;
+  --surface-hover: #25302a;
+  --surface-selected: #1c3329;
+  --ring: #5cc79a;
 
   --text: #e6e8eb;
   --text-strong: #f3f4f6;
   --text-muted: #a3aab4;
   --text-faint: #9aa1ab;
 
-  --line: #333944;
-  --line-strong: #4b5361;
+  --line: #2c3832;
+  --line-strong: #44534b;
   --control-border: #737b88; /* >= 3:1 nas superfícies escuras */
-  --line-soft: #2b3039;
+  --line-soft: #242e29;
 
-  --accent: #6b93f0;
-  --accent-hover: #86a7f3;
-  --accent-ink: #0f1115;
-  --accent-text: #86a7f3;
-  --focus: #86a7f3;
+  --accent: #5cc79a;
+  --accent-hover: #7ad4ad;
+  --accent-ink: #07130e;
+  --accent-text: #7ad4ad;
+  --focus: #7ad4ad;
 
-  --button-bg: #2b3039;
-  --button-hover: #353b46;
+  --button-bg: #242f29;
+  --button-hover: #2e3b34;
 
-  --topbar-bg: #1e2128;
+  --topbar-bg: #171f1b;
 
   --danger-fg: #f07a7a;
   --danger-bg: #2e1f21;

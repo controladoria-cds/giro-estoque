@@ -1,8 +1,9 @@
 // Análise e visão geral: refresh (roda as regras), indicadores em reais, cartões, gráfico,
 // filtros de posição e aviso de filtros ativos.
-import { AGING_BUCKETS, agingSummary, analyze, analyzeAnalitico, analyzeGiro, fields, normalizeLocalKey, stockHealth, summarizeLocationTotal } from '../analysis.js';
+import { AGING_BUCKETS, agingSummary, analyze, analyzeAnalitico, analyzeGiro, fields, idleByLocation, normalizeLocalKey, stockHealth, summarizeLocationTotal } from '../analysis.js';
 import { actionCounts, actionValues, dataIssueSummary, locationOptions, matchesLocation, matchesPosition, prioritizeActionCounts, processInChunks } from '../dashboard.js';
-import { ANALITICO_ACTIONS, GENERIC_ACTIONS, GIRO_ACTIONS, buildAgingChartMarkup, buildFilterChips, buildHealthMarkup, buildSummaryMarkup, buildTotalMarkup, escapeHtml, realCurrency, resultColumns, summaryGridLayout } from './markup.js';
+import { mergeHistory, recordHistory } from '../saved-import.js';
+import { ANALITICO_ACTIONS, GENERIC_ACTIONS, GIRO_ACTIONS, buildAgingChartMarkup, buildFilterChips, buildHealthMarkup, buildRankingMarkup, buildSummaryMarkup, buildTrendMarkup, buildTotalMarkup, escapeHtml, realCurrency, resultColumns, summaryGridLayout } from './markup.js';
 
 export function createOverview(ui) {
   const { state, el, message, setProgress } = ui;
@@ -27,9 +28,38 @@ export function createOverview(ui) {
       el(selector).hidden = !health;
       if (health) ui.countUp(kind, el(`${selector} strong`), Number(health[kind].value) || 0, realCurrency);
     }
-    const chart = withValue ? buildAgingChartMarkup(agingSummary(summaryAllResults), state.agingFilter) : '';
+    const buckets = withValue ? agingSummary(summaryAllResults) : [];
+    const chart = withValue ? buildAgingChartMarkup(buckets, state.agingFilter) : '';
+    const sum = list => list.reduce((total, { value }) => total + value, 0);
+    const total = sum(buckets);
+    el('#aging-title').textContent = total
+      ? `${Math.round((sum(buckets.filter(({ key }) => key === '180-364' || key === '365+')) / total) * 100)}% do valor está sem requisição há 180 dias ou mais`
+      : 'Tempo sem requisição';
     el('#aging-chart-bars').innerHTML = chart;
     el('#aging-chart').hidden = !chart;
+    const ranking = withValue ? buildRankingMarkup(idleByLocation(state.allResults)) : '';
+    el('#location-ranking').innerHTML = ranking;
+    el('#location-ranking').hidden = !ranking;
+    renderTrend(withValue);
+  }
+  function renderTrend(withValue) {
+    const trend = withValue && !ui.panelMode ? buildTrendMarkup(state.history) : '';
+    el('#trend-chart').innerHTML = trend;
+    el('#trend-chart').hidden = !trend;
+  }
+  // Ponto do gráfico de evolução: dia do relatório, sem filtros de posição.
+  function saveHistoryPoint() {
+    const { idle, obsolete } = stockHealth(state.allResults);
+    const entry = {
+      day: new Date(state.fileDate ?? Date.now()).toLocaleDateString('sv-SE'),
+      idle: idle.value,
+      obsolete: obsolete.value,
+      total: summarizeLocationTotal(state.allResults, ''),
+    };
+    state.history = mergeHistory(state.history, entry);
+    recordHistory(entry)
+      .then(list => { state.history = list; renderTrend(true); })
+      .catch(() => { /* Sem armazenamento: o histórico vale até fechar a página. */ });
   }
   function renderHiddenToggle(hiddenCount) {
     el('#hidden-toggle-text').textContent = `Mostrar itens ocultos (${hiddenCount.toLocaleString('pt-BR')})`;
@@ -81,6 +111,7 @@ export function createOverview(ui) {
       if (run !== refreshRun) return;
       setProgress(null);
       state.allResults = analyzed;
+      if (analitico && !ui.panelMode && ui.isMapped('stockValue')) saveHistoryPoint();
     }
     state.results = analitico && !el('#show-hidden').checked ? state.allResults.filter(row => !row.hidden) : state.allResults;
     el('#hidden-toggle').hidden = !analitico;
@@ -245,11 +276,13 @@ export function createOverview(ui) {
       state.hiddenOnly = true;
       el('#show-hidden').checked = true;
       el('#filter').value = '';
+      ui.setView('items');
       ui.withTransition(() => refresh({ reanalyze: false }));
       return;
     }
     state.hiddenOnly = false;
     el('#filter').value = card.dataset.summaryAction ?? '';
+    ui.setView('items');
     ui.withTransition(() => { ui.renderResults(); ui.persistFilters(); });
   });
   el('#aging-chart-bars').addEventListener('click', event => {
@@ -258,6 +291,7 @@ export function createOverview(ui) {
     const previous = state.agingFilter;
     state.agingFilter = previous === bar.dataset.aging ? '' : bar.dataset.aging;
     state.page = 1;
+    if (state.agingFilter) ui.setView('items');
     // A faixa conta todos os itens com saldo; mostra os ocultos para a tabela bater com o gráfico
     // e volta a escondê-los ao sair do filtro, se estavam escondidos antes.
     if (state.agingFilter) {
@@ -268,6 +302,14 @@ export function createOverview(ui) {
       el('#show-hidden').checked = false;
       state.agingRevealedHidden = false;
     }
+    ui.withTransition(() => refresh({ reanalyze: false }));
+  });
+  el('#location-ranking').addEventListener('click', event => {
+    const row = event.target.closest('[data-location]');
+    if (!row) return;
+    state.locationFilter = row.dataset.location;
+    state.page = 1;
+    ui.setView('items');
     ui.withTransition(() => refresh({ reanalyze: false }));
   });
   el('#clear-filters').addEventListener('click', () => {

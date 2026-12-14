@@ -30,7 +30,7 @@
   height: var(--h-control);
   padding: 0 var(--s4);
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-pill);
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.2;

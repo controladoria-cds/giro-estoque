@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { attach, attachSnac, SNAC_HEADER } from './helpers.js';
+import { attach, attachSnac, SNAC_HEADER, openItems } from './helpers.js';
 
 const SNAC = `${SNAC_HEADER}7609604;Compra confirmada;10/10/2026;1;1001;4;7222987;7;Compra confirmada;\n7609605;Cancelada;11/10/2026;1;1002;;;;;`;
 const ANALITICO = 'Cd Item;Nm Item;Cd Local Estoque;Qtde Atual;Qnt Min;Qnt Max;Dif Dias;Itens Acima de 90 dias;Ds Motivo Bloqueio;Id Bloqueio\n1001;Luva;4;1;4;8;10;Item com Giro;Desbloqueado;Desbloqueado\n1002;Broca;4;0;2;5;10;Sem Saldo;Desbloqueado;Desbloqueado\n1003;Pino;298;0;2;5;10;Sem Saldo;Desbloqueado;Desbloqueado';
@@ -42,6 +42,7 @@ test('painel aberto como arquivo: mesmas ações, só consulta, tudo embutido', 
   panel.on('request', request => { if (!/^(file|data|blob):/.test(request.url())) external.push(request.url()); });
   await panel.goto(pathToFileURL(path).href);
   await expect(panel.locator('#results-section')).toBeVisible();
+  await openItems(panel);
   await expect(cards(panel)).toHaveText([/comprar/i]);
   await expect(panel.locator('#result-rows')).toContainText('SC 7609605 · Cancelada');
   await expect(panel.locator('#topbar-file')).toContainText('Dados de');
@@ -75,6 +76,7 @@ test('painel dentro de quadro isolado (SharePoint): aviso e sem exportar', async
   await host.goto('host-frame.html');
   const frame = host.frameLocator('iframe');
   await expect(frame.locator('#results-section')).toBeVisible();
+  await openItems(frame);
   await expect(cards(frame)).toHaveCount(1);
   await expect(frame.locator('#frame-notice')).toBeVisible();
   await expect(frame.locator('#export-menu')).toBeHidden();

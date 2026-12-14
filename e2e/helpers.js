@@ -13,4 +13,11 @@ export async function attach(page, file) {
   const analitico = /Qnt Min/.test(file.buffer.toString('latin1')) || /\.xlsx$/.test(file.name);
   if (analitico && await page.locator('#purchase-field').getAttribute('data-state') !== 'ok') await attachSnac(page);
   await page.locator('#file-input').setInputFiles(file);
+  await openItems(page);
+}
+
+// A tabela fica na aba Itens; o painel abre na Visão geral.
+export async function openItems(page) {
+  await page.locator('.shell.has-data').waitFor();
+  await page.locator('#view-tabs [data-view="items"]').click();
 }

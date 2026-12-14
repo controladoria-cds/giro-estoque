@@ -115,6 +115,7 @@ export function createImporter(ui) {
     ui.applyFilterPreferences();
     state.fileName = file.name;
     state.importedAt = new Date();
+    state.fileDate = new Date(file.lastModified || Date.now());
     // Analítico sem SNAC0540: fica guardado na tela inicial; o painel só abre com os dois.
     if (ui.isAnaliticoMode() && !state.purchases) {
       el('.shell').classList.remove('has-data');
@@ -144,6 +145,7 @@ export function createImporter(ui) {
       settings: state.settings,
       fileName: state.fileName,
       importedAt: state.importedAt,
+      fileDate: state.fileDate,
       purchases: state.purchases,
     }).catch(() => { savedImportKey = ''; /* Sem armazenamento: os dados valem até fechar a página. */ });
   }
@@ -162,6 +164,7 @@ export function createImporter(ui) {
       for (const key of ['generic', 'giro']) Object.assign(state.settings[key], data.settings?.[key]);
       state.fileName = data.fileName;
       state.importedAt = data.importedAt;
+      state.fileDate = data.fileDate ?? data.importedAt;
       resetDashboardState(state);
       ui.applyFilterPreferences();
     }
@@ -198,6 +201,7 @@ export function createImporter(ui) {
   }
   async function openPanel() {
     ui.setConfigExpanded(false);
+    if (waitingPanel()) ui.setView('overview');
     el('#workspace').hidden = false;
     el('.shell').classList.add('has-data');
     state.animateRows = true;

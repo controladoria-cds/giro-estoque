@@ -264,6 +264,8 @@ test('desktop: visão geral com indicadores em reais, cartões de ação e gráf
     'Antigo;003;298;5;0;10;400;Acima de 90;Bloqueado;Bloqueado;700',
   ].join('\n');
   await attach(page, { name: 'g.csv', mimeType: 'text/csv', buffer: Buffer.from(rows) });
+  const overviewTab = page.locator('#view-tabs [data-view="overview"]');
+  await overviewTab.click();
   await expect(page.locator('#summary .summary-card').first()).toContainText(/itens com ação/i);
   await expect(page.locator('.overview #total-value')).toContainText('Valor total do estoque');
   await expect(page.locator('#idle-value')).toContainText('Parado há 180 dias ou mais');
@@ -282,7 +284,9 @@ test('desktop: visão geral com indicadores em reais, cartões de ação e gráf
   await expect(page.locator('#active-filters-text')).toContainText('Sem requisição: 180 a 364 dias');
   await expect(page.locator('#result-rows tr')).toHaveCount(1);
   await expect(page.locator('#result-rows')).toContainText('Parado');
+  await overviewTab.click();
   await page.locator('[data-aging="180-364"]').click();
+  await page.locator('#view-tabs [data-view="items"]').click();
   await expect(page.locator('#active-filters')).toBeHidden();
   await expect(page.locator('#show-hidden')).not.toBeChecked();
 
@@ -389,21 +393,22 @@ test('as linhas ficam neutras e a cor da ação fica só no badge', async ({ pag
   expect(await row.locator('.badge').first().evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
 });
 
-test('o resumo pode ser recolhido, mostra o filtro de ação e a escolha é lembrada', async ({ page }) => {
+test('o resumo pode ser recolhido, o filtro de ação fica em Itens e a escolha é lembrada', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto('./');
   await upload(page);
+  await expect(page.locator('#filter')).toBeVisible();
+  await expect(page.locator('#summary')).toBeHidden();
+  const overviewTab = page.locator('#view-tabs [data-view="overview"]');
+  await overviewTab.click();
   await expect(page.locator('#summary')).toBeVisible();
-  await expect(page.locator('#filter')).not.toBeInViewport();
-  const before = (await page.locator('.table-panel').boundingBox()).y;
   await page.locator('#summary-toggle').click();
   await expect(page.locator('#summary')).toBeHidden();
   await expect(page.locator('#summary-toggle')).toContainText('Mostrar resumo');
   await expect(page.locator('#total-value')).toBeVisible();
-  await expect(page.locator('#filter')).toBeVisible();
-  expect((await page.locator('.table-panel').boundingBox()).y).toBeLessThan(before - 100);
   await page.reload();
   await upload(page);
+  await overviewTab.click();
   await expect(page.locator('#summary')).toBeHidden();
   await page.locator('#summary-toggle').click();
   await expect(page.locator('#summary')).toBeVisible();
@@ -424,6 +429,7 @@ test('itens ocultos ganham aviso que desliga com um clique e não são lembrados
   await expect(page.locator('#result-rows tr')).toHaveCount(1);
   await expect(page.locator('#hidden-chip')).toBeHidden();
   await expect(page.locator('#view-dot')).toBeHidden();
+  await page.locator('#view-tabs [data-view="overview"]').click();
   await page.locator('#summary .hidden-shortcut').click();
   await expect(page.locator('#hidden-chip')).toContainText('Somente itens ocultos');
   await expect(page.locator('#view-dot')).toBeVisible();

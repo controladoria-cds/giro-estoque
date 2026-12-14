@@ -48,6 +48,24 @@ export function stockHealth(rows) {
   return { idle, obsolete };
 }
 
+// Onde o valor parado (180+ dias, fora dos locais obsoletos) se concentra: maiores locais primeiro.
+export function idleByLocation(rows, limit = 5) {
+  const places = new Map();
+  let total = 0;
+  for (const row of rows) {
+    if (!(row.stock > 0) || row.obsoleteLocation || !(row.daysSince >= 180)) continue;
+    const location = String(stockLocation(row) ?? '').trim();
+    const value = stockAmount(row);
+    total += value;
+    if (!location) continue;
+    const place = places.get(location) ?? { location, count: 0, value: 0 };
+    place.count++;
+    place.value += value;
+    places.set(location, place);
+  }
+  return { total, list: [...places.values()].filter(place => place.value > 0).sort((a, b) => b.value - a.value).slice(0, limit) };
+}
+
 export function summarizeLocationTotal(rows, localFilter) {
   const filterValue = normalizeLocalKey(localFilter);
   return rows.reduce((total, row) => (!filterValue || normalizeLocalKey(stockLocation(row)) === filterValue

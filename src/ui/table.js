@@ -199,6 +199,7 @@ export function createTable(ui) {
   el('#page-next').addEventListener('click', () => changePage(1));
   document.addEventListener('keydown', event => {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!el('#workspace').hidden) ui.setView('items');
     if (event.target.closest?.('input, select, textarea, [contenteditable]') || el('#workspace').hidden || el('#item-panel').open || ui.shortcutsOpen()) return;
     event.preventDefault();
     setSearchExpanded(true);

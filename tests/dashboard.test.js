@@ -31,7 +31,8 @@ test('estrutura da interface mantém controles e nomes acessíveis', () => {
   assert.ok(document.querySelector('#view-menu #show-hidden'));
   assert.equal(document.querySelector('#sidebar'), null);
   assert.ok(document.querySelector('.table-tools #location-filter'));
-  assert.ok(document.querySelector('.topbar #replace-file'));
+  assert.ok(document.querySelector('.rail #replace-file'));
+  assert.deepEqual([...document.querySelectorAll('#view-tabs [data-view]')].map(tab => tab.dataset.view), ['overview', 'items']);
   assert.ok(document.querySelector('#summary-toggle[aria-controls="overview-body"]'));
   assert.ok(document.querySelector('.overview-head h2 + #summary-toggle'), 'recolher fica no cabeçalho Resumo, não ao lado dos valores');
   assert.ok(document.querySelector('.results-bar #hidden-chip'));

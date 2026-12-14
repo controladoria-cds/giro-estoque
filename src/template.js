@@ -8,17 +8,23 @@ export function renderApp() {
       <div id="progress" class="progress" role="progressbar" aria-label="Andamento da leitura" aria-valuemin="0" aria-valuemax="100" hidden><div id="progress-bar" class="progress-bar"></div></div>
       <header class="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true"><img src="${brandIconUrl}" alt="" /></span><span>GIRO<span class="brand-light"> DE ESTOQUE</span></span></div>
-        <div id="topbar-file" class="topbar-file" hidden></div>
+        <nav id="view-tabs" class="view-tabs" aria-label="Telas">
+          <button type="button" data-view="overview" aria-current="page">Visão geral</button>
+          <button type="button" data-view="items">Itens</button>
+        </nav>
         <div class="topbar-actions">
+          <div id="topbar-file" class="topbar-file" hidden></div>
+          <button id="install-app" class="topbar-button install-button" type="button" hidden>${svgIcon('download')}<span>Instalar app</span></button>
+          <button id="migrate-data" class="topbar-button" type="button" hidden title="Traz o que você salvou no endereço antigo (bwernerdev.github.io)">${svgIcon('upload')}<span>Trazer dados do endereço antigo</span></button>
+        </div>
+      </header>
+      <nav class="rail" aria-label="Ferramentas">
           <button id="replace-file" class="topbar-button topbar-data" type="button" title="Trocar arquivo">${svgIcon('upload')}<span>Trocar arquivo</span></button>
           <button id="purchase-file" class="topbar-button topbar-data purchase-file" type="button" hidden>${svgIcon('clock')}<span>Importar SNAC0540</span></button>
           <button id="config-toggle" class="topbar-button topbar-data config-toggle" type="button" aria-controls="config-grid" aria-expanded="false" title="Abrir configuração">${svgIcon('adjust')}<span>Abrir configuração</span></button>
           <button id="generate-panel" class="topbar-button topbar-data generate-panel" type="button" title="Baixa o painel-giro-estoque.html com os dados atuais, para publicar no SharePoint">${svgIcon('download')}<span>Gerar painel</span></button>
-          <button id="install-app" class="topbar-button install-button" type="button" hidden>${svgIcon('download')}<span>Instalar app</span></button>
-          <button id="migrate-data" class="topbar-button" type="button" hidden title="Traz o que você salvou no endereço antigo (bwernerdev.github.io)">${svgIcon('upload')}<span>Trazer dados do endereço antigo</span></button>
           <button id="theme-toggle" class="topbar-button theme-toggle" type="button" aria-pressed="false">${svgIcon('moon')}<span>Modo escuro</span></button>
-        </div>
-      </header>
+      </nav>
       <main>
         <section class="hero">
           <div class="hero-copy">
@@ -116,9 +122,11 @@ export function renderApp() {
                   <div id="overview-body" class="overview-body">
                     <div id="summary" class="summary-grid" role="group" aria-label="Filtrar por ação"></div>
                     <figure id="aging-chart" class="value-chart aging-chart" hidden>
-                      <figcaption><strong>Tempo sem requisição</strong><span>Valor do estoque com saldo por faixa de dias · 180 dias ou mais em destaque · clique para filtrar</span></figcaption>
+                      <figcaption><strong id="aging-title">Tempo sem requisição</strong><span>Valor do estoque com saldo por faixa de dias · 180 dias ou mais em destaque · clique para filtrar</span></figcaption>
                       <div id="aging-chart-bars" class="chart-bars" role="group" aria-label="Filtrar por tempo sem requisição"></div>
                     </figure>
+                    <figure id="trend-chart" class="value-chart trend-chart" hidden></figure>
+                    <figure id="location-ranking" class="value-chart location-ranking" hidden></figure>
                   </div>
                 </div>
                 <div class="table-panel">

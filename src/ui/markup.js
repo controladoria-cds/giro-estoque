@@ -311,3 +311,27 @@ export function detailsHtml(reason, row) {
   if (!reason) return '<span class="no-details">—</span>';
   return `<button type="button" class="icon-button details-button" data-detail-row="${row.row}" aria-haspopup="dialog" aria-label="Ver detalhes" title="Ver detalhes">${svgIcon('chevronRight')}</button>`;
 }
+
+const shortDay = day => day.split('-').reverse().slice(0, 2).join('/');
+
+// Evolução do valor parado entre relatórios importados; o título diz a conclusão.
+export function buildTrendMarkup(history) {
+  if (!history?.length) return '';
+  const last = history.at(-1);
+  if (history.length < 2) {
+    return `<figcaption><strong>${realCurrency(last.idle)} parados há 180 dias ou mais</strong><span>A evolução aparece quando você importar o relatório de outro dia.</span></figcaption>`;
+  }
+  const first = history[0];
+  const change = first.idle ? Math.round(((last.idle - first.idle) / first.idle) * 100) : 0;
+  const title = change === 0 ? 'Valor parado estável' : `Valor parado ${change > 0 ? 'subiu' : 'caiu'} ${Math.abs(change)}%`;
+  const largest = Math.max(...history.map(({ idle }) => idle));
+  const columns = history.map(({ day, idle, total }) => `<li title="${shortDay(day)}: ${realCurrency(idle)} parados de ${realCurrency(total)}"><span class="trend-track"><span class="trend-bar" style="height:${largest ? (idle / largest) * 100 : 0}%"></span></span><span class="trend-day" aria-hidden="true">${shortDay(day)}</span><span class="sr-only">${shortDay(day)}: ${realCurrency(idle)}</span></li>`).join('');
+  return `<figcaption><strong>${title} desde ${shortDay(first.day)}</strong><span>Parado há 180 dias ou mais · hoje ${realCurrency(last.idle)}</span></figcaption><ol class="trend-columns">${columns}</ol>`;
+}
+
+// Ranking dos locais com mais valor parado; cada linha filtra a tabela pelo local.
+export function buildRankingMarkup({ total, list }) {
+  if (!list.length || !total) return '';
+  const rows = list.map(({ location, count, value }, index) => `<button type="button" class="rank-row" data-location="${escapeHtml(location)}"><span class="rank-position">${index + 1}</span><span class="rank-name">Local ${escapeHtml(location)}<small>${count.toLocaleString('pt-BR')} ${count === 1 ? 'item' : 'itens'}</small></span><span class="rank-value">${realCurrency(value)}</span><span class="rank-bar" style="width:${(value / list[0].value) * 100}%"></span></button>`).join('');
+  return `<figcaption><strong>Local ${escapeHtml(list[0].location)} concentra ${Math.round((list[0].value / total) * 100)}% do valor parado</strong><span>Clique para ver os itens do local</span></figcaption><div class="rank-rows">${rows}</div>`;
+}

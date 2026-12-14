@@ -1,6 +1,6 @@
 # src/ui/
 
-A interface, dividida por área. `../main.js` cria o contexto e chama cada `createX(ui)` nesta ordem: selectors, config, motion, preferences, table, details, overview, export, importer, shortcuts.
+A interface, dividida por área. `../main.js` cria o contexto e chama cada `createX(ui)` nesta ordem: selectors, config, motion, preferences, table, details, overview, export, importer, shortcuts, views.
 
 ## Como os módulos conversam
 - `context.js` cria `ui` com `state` (estado da tela), `el` (atalho de `querySelector`), `message`, `toast` (aviso flutuante que some sozinho) e `setProgress`. `main.js` acrescenta `panelMode`, `panelSource` e `inFrame`.
@@ -22,4 +22,5 @@ A interface, dividida por área. `../main.js` cria o contexto e chama cada `crea
 | `overview.js` | `refresh` (roda as regras em blocos e redesenha), visão geral (`renderOverview`, cartões com `--summary-cols`/`--summary-lead` da grade, gráfico), filtros de posição (`updatePositionFilters`), aviso de filtros ativos, itens ocultos, cliques nos cartões e no gráfico |
 | `export.js` | Excel, CSV, PDF da tabela, PDF de resumo (`exportSummaryPdf`), `saveBlob` e **Gerar painel** (`generatePanel`, carrega `../panel/generate.js` sob demanda) |
 | `importer.js` | Campos de anexo (`setAttachState`), barra do arquivo (`renderImportContext`, `importStamp`), SNAC0540 (`setPurchases`, `renderPurchaseContext`), `loadStock`, `loadFiles`, arrastar e soltar, `openPanel`, painel publicado (`openEmbeddedPanel`) e a última importação no navegador (`persistImport`, `restoreSavedImport`, `clearImport`) |
+| `views.js` | Telas Visão geral/Itens (`#view-tabs`, `setView`) |
 | `shortcuts.js` | Lista de atalhos de teclado: botão `#shortcuts-button` (some em tela de toque), tecla ?, `dialog#shortcuts-dialog`; devolve `shortcutsOpen` (o atalho `/` da busca espera a lista fechar) |

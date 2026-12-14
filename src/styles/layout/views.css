@@ -1,0 +1,198 @@
+/* Telas (abas da barra superior), trilho de ferramentas, ranking por local e evolução.
+   Parte do layout; a ordem de carga está em ../index.css. */
+
+.view-tabs {
+  display: flex;
+  grid-column: 2;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--button-bg);
+}
+
+.view-tabs button {
+  height: var(--h-control-sm);
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 var(--fs-sm) var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-tabs button[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.shell:not(.has-data) .view-tabs { visibility: hidden; }
+
+/* Cada tela mostra só a sua parte. */
+.shell[data-view="overview"] .table-panel,
+.shell[data-view="overview"] #detail-dock,
+.shell[data-view="items"] #overview { display: none; }
+.shell[data-view="overview"] .workspace { grid-template-columns: minmax(0, 1fr); }
+
+/* Trilho: uma fileira abaixo da barra em telas estreitas, coluna fixa a partir de 1024 px. */
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s2);
+}
+
+.rail .topbar-button {
+  min-width: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.rail .topbar-button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (min-width: 1024px) {
+  .shell { --rail-w: 64px; padding-left: var(--rail-w); }
+
+  .topbar { margin-left: calc(var(--rail-w) * -1); }
+
+  .rail {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--s3));
+    left: var(--s3);
+    z-index: 19;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+}
+
+/* ── Evolução e ranking ────────────────────────────────────────────────────── */
+.trend-columns {
+  display: flex;
+  gap: var(--s3);
+  height: 180px;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trend-columns li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.trend-track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 44px;
+  border-radius: var(--r-sm);
+  background: var(--line-soft);
+}
+
+.trend-bar {
+  width: 100%;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+}
+
+.trend-day {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-rows {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  padding: var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rank-row:hover { background: var(--surface-hover); }
+
+.rank-position {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  background: var(--button-bg);
+  font-weight: 700;
+}
+
+.rank-name small {
+  margin-left: var(--s2);
+  color: var(--text-muted);
+}
+
+.rank-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.rank-bar {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+
+/* Duas colunas sem buraco: a evolução sobe para baixo dos cartões; o ranking fica sob as faixas. */
+@media (min-width: 1280px) {
+  .overview-body { grid-template-rows: auto auto 1fr; }
+  .overview-body > #summary { grid-area: 1 / 1; }
+  .overview-body > #trend-chart { grid-area: 2 / 1 / 4 / 2; align-self: start; }
+  .overview-body > #aging-chart { grid-area: 1 / 2 / 3 / 3; }
+  .overview-body > #location-ranking { grid-area: 3 / 2; }
+}
+
+/* Com o filtro de ação sempre visível, abaixo de 1280 px os filtros não cabem na linha da pesquisa. */
+@media (max-width: 1279px) {
+  .table-tools .table-filters {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .view-tabs { order: 3; }
+  .topbar { flex-wrap: wrap; }
+}
+
+@media print {
+  .rail, .view-tabs { display: none; }
+}

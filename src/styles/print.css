@@ -109,7 +109,7 @@
     gap: 16px;
     margin-bottom: 10px;
     padding-bottom: 8px;
-    border-bottom: 2px solid #2f5bd3;
+    border-bottom: 2px solid #0f6b4f;
     print-color-adjust: exact;
   }
 
@@ -165,7 +165,7 @@
     gap: 16px;
     padding-bottom: 10px;
     margin-bottom: 14px;
-    border-bottom: 2px solid #2f5bd3;
+    border-bottom: 2px solid #0f6b4f;
   }
 
   #print-report.summary-report h1 {
@@ -201,7 +201,7 @@
     gap: 2px;
     padding: 8px 10px;
     border: 1px solid #d4dce3;
-    border-left: 3px solid #2f5bd3;
+    border-left: 3px solid #0f6b4f;
     border-radius: 4px;
     break-inside: avoid;
   }
@@ -280,6 +280,6 @@
     display: block;
     height: 100%;
     border-radius: 0 3px 3px 0;
-    background: #2f5bd3 !important;
+    background: #0f6b4f !important;
   }
 }

@@ -55,16 +55,6 @@
   max-width: 180px;
 }
 
-/* Com o resumo recolhido, o filtro de ação aparece aqui (os cartões ficam escondidos). */
-html[data-summary="collapsed"] .table-tools .filter-action {
-  position: static;
-  width: auto;
-  height: auto;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
-}
-
 .menu-dot {
   flex: none;
   width: 7px;

@@ -214,6 +214,7 @@ test('hover: cartões inclinam com o cursor, gráfico destaca a faixa e arrastar
   for (let step = 0; step < 15; step += 1) await page.mouse.move(20 + step * 40, 10);
   expect(await page.evaluate(() => window.frameRequests)).toBe(0);
 
+  await page.locator('#view-tabs [data-view="overview"]').click();
   const card = page.locator('.summary-card[data-summary-action]').first();
   const box = await card.boundingBox();
   await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
@@ -233,11 +234,13 @@ test('hover: cartões inclinam com o cursor, gráfico destaca a faixa e arrastar
   await expect.poll(() => bars.nth(1).locator('.chart-bar').evaluate(node => getComputedStyle(node).opacity)).toBe('0.35');
   await expect.poll(() => bars.first().locator('.chart-bar').evaluate(node => getComputedStyle(node).opacity)).toBe('1');
 
+  await page.locator('#view-tabs [data-view="items"]').click();
   const row = page.locator('#result-rows tr:not(.urgent-row):not(.group-row)').first();
   await row.hover();
   await expect(row.locator('td').first()).toHaveCSS('box-shadow', /inset/);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#view-tabs [data-view="overview"]').click();
   const other = page.locator('.summary-card[data-summary-action]').nth(1);
   const otherBox = await other.boundingBox();
   await page.mouse.move(otherBox.x + otherBox.width * 0.2, otherBox.y + otherBox.height * 0.2);

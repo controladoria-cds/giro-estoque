@@ -13,5 +13,6 @@
 @import './layout/motion.css';
 @import './layout/attach.css';
 @import './layout/panel.css';
+@import './layout/views.css';
 @import './table.css';
 @import './print.css';

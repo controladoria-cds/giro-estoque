@@ -5,7 +5,7 @@ import { PAGE_SIZE } from '../dashboard.js';
 export function createContext() {
   const state = {
     sheets: [], sheet: 0, mapping: {}, allResults: [], results: [],
-    page: 1, locationFilter: '', hiddenOnly: false, fileName: '', importedAt: null,
+    page: 1, locationFilter: '', hiddenOnly: false, fileName: '', importedAt: null, fileDate: null, history: [],
     // SNAC0540 importado: { fileName, importedAt, requests, byItem } ou null.
     purchases: null,
     shelfFilter: '', partitionFilter: '', pageSize: PAGE_SIZE,
