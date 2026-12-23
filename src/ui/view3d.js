@@ -19,7 +19,6 @@ export function createView3d(ui) {
   let token = 0;
 
   const visible = () => el('.shell').dataset.view === '3d';
-  const addressRank = (a, b) => a.localeCompare(b, 'pt-BR', { numeric: true });
 
   function release3d() {
     token += 1;
@@ -51,11 +50,6 @@ export function createView3d(ui) {
     panel.innerHTML = `<h3>${total} ${total === 1 ? 'item' : 'itens'} com saldo</h3><p>${escapeHtml(`Clique num nível ou busque um item${place}`)}</p>${off ? `<button type="button" class="discreet-button" data-view3d-unmapped>${off} sem endereço no mapa</button>` : ''}`;
   }
 
-  function fillPlaces() {
-    const keys = [...stock.places.keys()].sort(addressRank);
-    el('#view3d-place').innerHTML = `<option value="">Escolher endereço</option>${keys.map(key => `<option value="${escapeHtml(key)}">${escapeHtml(placeTitle(key))}</option>`).join('')}`;
-  }
-
   // Letra da estante: tudo dela, do nível 0 ao mais alto.
   const isRack = key => Boolean(RACKS[key]) && RACKS[key].kind !== 'thin';
 
@@ -72,7 +66,6 @@ export function createView3d(ui) {
     const keys = Array.from({ length: stock.maxLevel + 1 }, (_, level) => `${level}${letter}`);
     scene?.mark(keys);
     scene?.focus(keys[Math.floor(stock.maxLevel / 2)], RACKS[letter].width);
-    el('#view3d-place').value = '';
     showList(`Estante ${letter} · 0${letter} a ${stock.maxLevel}${letter}`, keys.flatMap(key => stock.places.get(key) ?? []), RACKS[letter].twoSided ? ' · lado não informado' : '');
   }
 
@@ -82,7 +75,6 @@ export function createView3d(ui) {
     const twoSided = RACKS[key.slice(1)]?.twoSided;
     scene?.mark([key]);
     scene?.focus(key);
-    el('#view3d-place').value = stock.places.has(key) ? key : '';
     showList(placeTitle(key), stock.places.get(key) ?? [], twoSided ? ' · lado não informado' : '');
   }
 
@@ -101,7 +93,6 @@ export function createView3d(ui) {
 
   function reset() {
     search.value = '';
-    el('#view3d-place').value = '';
     press('');
     scene?.mark([]);
     scene?.home();
@@ -121,7 +112,6 @@ export function createView3d(ui) {
     const run = token;
     const rows = state.allResults.filter(row => matchesLocation(row, state.locationFilter));
     stock = warehouseStock(rows);
-    fillPlaces();
     fillRacks();
     search.value = '';
     intro();
@@ -136,10 +126,8 @@ export function createView3d(ui) {
       scene = createWarehouseScene(stage, { THREE, places: stock.places, maxLevel: stock.maxLevel, onPick: open });
       built = { rows: state.allResults, location: state.locationFilter };
       setStatus('');
-      // Busca ou endereço escolhidos enquanto a cena montava.
-      const place = el('#view3d-place').value;
-      if (place) open(place);
-      else if (search.value) runSearch();
+      // Busca digitada enquanto a cena montava.
+      if (search.value) runSearch();
     } catch {
       stage.replaceChildren();
       setStatus('Não foi possível desenhar o 3D neste navegador. A lista ao lado e a tabela continuam funcionando.');
@@ -148,7 +136,6 @@ export function createView3d(ui) {
 
   search.addEventListener('input', runSearch);
   el('#view3d-home').addEventListener('click', reset);
-  el('#view3d-place').addEventListener('change', event => { if (event.target.value) open(event.target.value); else reset(); });
   el('#view3d-racks').addEventListener('click', event => {
     const button = event.target.closest('[data-view3d-rack]');
     if (button && stock) { search.value = ''; open(button.dataset.view3dRack); }

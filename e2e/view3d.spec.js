@@ -10,7 +10,7 @@ async function open3d(page) {
   await expect(page.locator('#view3d-stage canvas')).toBeVisible();
 }
 
-test('aba 3D: busca, detalhes, endereço e Esc', async ({ page }) => {
+test('aba 3D: busca, detalhes, estante e Esc', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await open3d(page);
@@ -30,14 +30,12 @@ test('aba 3D: busca, detalhes, endereço e Esc', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#view3d-search')).toHaveValue('');
 
-  await page.locator('#view3d-place').selectOption('2I');
-  await expect(list).toContainText('1 item com saldo · lado não informado');
-  await expect(list).not.toContainText('SEM SALDO', { ignoreCase: true });
-
   await page.locator('#view3d-racks').getByRole('button', { name: 'I', exact: true }).click();
   await expect(list.locator('h3')).toHaveText('Estante I · 0I a 4I');
+  await expect(list).toContainText('1 item com saldo · lado não informado');
   await expect(list).toContainText('111 · 2I');
   await expect(list).not.toContainText('222');
+  await expect(list).not.toContainText('SEM SALDO', { ignoreCase: true });
   await page.locator('#view3d-home').click();
   await page.locator('.view3d-tag', { hasText: /^A$/ }).click();
   await expect(list.locator('h3')).toHaveText('Estante A · 0A a 4A');

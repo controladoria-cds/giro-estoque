@@ -1,4 +1,4 @@
-/* Aba 3D: barra com busca e endereço, cena à esquerda e lista à direita. */
+/* Aba 3D: barra com busca, botões das estantes, cena à esquerda e lista à direita. */
 .shell:not([data-view="3d"]) #view3d { display: none; }
 .shell[data-view="3d"] .table-panel,
 .shell[data-view="3d"] #detail-dock,
@@ -9,8 +9,7 @@
 .view3d { display: grid; gap: var(--s3); }
 .view3d-bar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .view3d-bar h2 { margin-right: auto; }
-.view3d-bar input,
-.view3d-bar select { min-height: 36px; min-width: 0; }
+.view3d-bar input { min-height: 36px; min-width: 0; }
 .view3d-bar input { flex: 0 1 280px; }
 
 .view3d-body { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }

@@ -53,7 +53,7 @@
 - Item com saldo zero ou negativo não aparece no 3D: sem caixa, fora da lista, da busca e da cor (pedido do usuário).
 - A sala tem vários códigos de Local (ex.: 3, 4, 7, 298, 625); o endereço é a letra, não o Local.
 - Respeita o filtro de Local já existente; os demais filtros da tabela não afetam o 3D.
-- Teclado/leitor de tela: seletor de endereço que abre a mesma lista.
+- Teclado/leitor de tela: botões das estantes e busca (sem seletor de endereço, a pedido do usuário).
 - Sem WebGL: aviso e a tabela continua funcionando.
 - `prefers-reduced-motion`: sem voo de câmera.
 - Desktop primeiro; no celular gira/zoom por toque.
