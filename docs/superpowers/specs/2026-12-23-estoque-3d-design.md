@@ -45,7 +45,7 @@
 - Terceira aba **3D** em `#view-tabs`, só com planilha carregada.
 - Visual das fotos: montantes azuis/cinza, longarinas laranja, bandeja metálica, caixas de papelão, plaqueta branca com o endereço na longarina.
 - Caixas são ilustrativas: quantidade cresce com o nº de itens no nível (com teto). Nível sem item = vazio.
-- Controles: girar, zoom, arrastar, botão "Voltar à vista inicial".
+- Controles: girar, zoom, arrastar, botão "Voltar à vista inicial" e tecla Esc (também limpa a busca).
 - Clique no nível: lista lateral (código, nome, saldo, valor, ação); clicar no item abre os detalhes já existentes.
 - Busca por código ou nome: acende os níveis encontrados e aproxima a câmera.
 - Sem cor por valor parado (pedido do usuário).
