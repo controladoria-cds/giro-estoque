@@ -148,10 +148,16 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     mesh.position.set(x, y, z);
     return add(parent, mesh);
   }
-  function label(parent, text, y) {
-    const element = document.createElement('div');
+  // Com key, a plaqueta é clicável (no teclado, os botões acima da cena fazem o mesmo).
+  function label(parent, text, y, key) {
+    const element = document.createElement(key ? 'button' : 'div');
     element.className = 'view3d-tag';
     element.textContent = text;
+    if (key) {
+      element.type = 'button';
+      element.tabIndex = -1;
+      element.addEventListener('click', () => onPick(key));
+    }
     const object = new THREE.CSS2DObject(element);
     object.position.set(0, y, 0);
     parent.add(object);
@@ -258,7 +264,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
       box(group, 0.17, 0.045, 0.01, M.whiteFlat, x, y + 0.05, 0.488);
       if (rnd() > 0.35) box(group, 0.2, 0.07 + rnd() * 0.08, 0.2, pick([M.bag, M.part, M.bag]), x, y + 0.09, 0.29, 0.03);
     }
-    label(group, key, height + 0.5);
+    label(group, key, height + 0.5, key);
   }
 
   function rack(group, letter, { width, twoSided, kind }) {
@@ -294,7 +300,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
       if (twoSided) { fill(group, width, y + 0.02, rows, 0.33, kind); fill(group, width, y + 0.02, rows, -0.33, kind); }
       else fill(group, width, y + 0.02, rows, 0, kind);
     }
-    label(group, letter, height + 0.6);
+    label(group, letter, height + 0.6, letter);
   }
 
   function container3d(group, key, { width, depth }) {
@@ -353,7 +359,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     }
     const perRow = Math.max(1, Math.floor((width - 0.2) / 0.6));
     for (let line = 0; line < 3; line += 1) fill(group, width - 0.1, isContainer ? 0.15 : 0.03, rows.slice(line * perRow, (line + 1) * perRow), (line - 1) * Math.min(1.4, depth / 3.4));
-    label(group, spec.title, isContainer ? 3.7 : 1.9);
+    label(group, spec.title, isContainer ? 3.7 : 1.9, key);
   }
 
   // Cena parada: junta as peças por material (poucas chamadas de desenho).
@@ -395,15 +401,16 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     redraw();
   }
 
-  function focus(key) {
+  // wide: largura da estante, para enquadrar todos os níveis de uma vez.
+  function focus(key, wide = 0) {
     const found = slots.get(key);
     if (!found) return;
     const target = found.group.localToWorld(new THREE.Vector3(0, found.hit.position.y, 0));
     const thin = RACKS[key]?.kind === 'thin';
     const front = AREAS[key]
       ? new THREE.Vector3(-0.2, 0.8, 0.7)
-      : new THREE.Vector3(0.2, thin ? 0.3 : 0.82, 0.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), found.group.rotation.y);
-    const position = target.clone().addScaledVector(front.normalize(), thin ? 9 : 11);
+      : new THREE.Vector3(0.2, thin ? 0.3 : wide ? 0.9 : 0.82, 0.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), found.group.rotation.y);
+    const position = target.clone().addScaledVector(front.normalize(), wide ? Math.max(13, wide * 1.7) : thin ? 9 : 11);
     const from = camera.position.clone();
     const aim = controls.target.clone();
     const started = performance.now();

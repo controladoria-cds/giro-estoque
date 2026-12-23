@@ -39,5 +39,12 @@
 @media (min-width: 1024px) {
   .view3d-body { grid-template-columns: minmax(0, 1fr) 360px; }
   .view3d-frame,
-  .view3d-list { height: calc(100vh - var(--topbar-h) - 150px); min-height: 420px; max-height: none; }
+  .view3d-list { height: calc(100vh - var(--topbar-h) - 200px); min-height: 420px; max-height: none; }
 }
+
+/* Um botão por estante; a plaqueta da cena faz o mesmo. */
+.view3d-racks { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.view3d-racks button { min-width: 40px; height: 36px; padding: 0 var(--s3); font: inherit; font-weight: 600; color: var(--text-strong); background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--r-sm); cursor: pointer; }
+.view3d-racks button:hover { background: var(--surface-hover); }
+.view3d-racks button[aria-pressed="true"] { background: var(--surface-selected); box-shadow: 0 0 0 2px var(--ring); }
+button.view3d-tag { border: 0; font-family: inherit; pointer-events: auto; cursor: pointer; }

@@ -56,7 +56,29 @@ export function createView3d(ui) {
     el('#view3d-place').innerHTML = `<option value="">Escolher endereço</option>${keys.map(key => `<option value="${escapeHtml(key)}">${escapeHtml(placeTitle(key))}</option>`).join('')}`;
   }
 
+  // Letra da estante: tudo dela, do nível 0 ao mais alto.
+  const isRack = key => Boolean(RACKS[key]) && RACKS[key].kind !== 'thin';
+
+  function fillRacks() {
+    const letters = [...Object.keys(RACKS), ...Object.keys(AREAS).filter(key => !AREAS[key].onlyWithStock || stock.places.has(key))];
+    el('#view3d-racks').innerHTML = letters.map(letter => `<button type="button" data-view3d-rack="${letter}" aria-pressed="false" title="${escapeHtml(isRack(letter) ? `Estante ${letter} inteira` : placeTitle(letter))}">${letter}</button>`).join('');
+  }
+
+  function press(letter) {
+    for (const button of el('#view3d-racks').children) button.setAttribute('aria-pressed', String(button.dataset.view3dRack === letter));
+  }
+
+  function openRack(letter) {
+    const keys = Array.from({ length: stock.maxLevel + 1 }, (_, level) => `${level}${letter}`);
+    scene?.mark(keys);
+    scene?.focus(keys[Math.floor(stock.maxLevel / 2)], RACKS[letter].width);
+    el('#view3d-place').value = '';
+    showList(`Estante ${letter} · 0${letter} a ${stock.maxLevel}${letter}`, keys.flatMap(key => stock.places.get(key) ?? []), RACKS[letter].twoSided ? ' · lado não informado' : '');
+  }
+
   function open(key) {
+    press(RACKS[key] || AREAS[key] ? key : key.slice(1));
+    if (isRack(key)) { openRack(key); return; }
     const twoSided = RACKS[key.slice(1)]?.twoSided;
     scene?.mark([key]);
     scene?.focus(key);
@@ -67,6 +89,7 @@ export function createView3d(ui) {
   function runSearch() {
     if (!stock) return;
     const query = normalize(search.value);
+    press('');
     if (query.length < 3) { scene?.mark([]); intro(); return; }
     const rows = [...stock.places.values(), stock.unmapped].flat().filter(row => normalize(`${row.sku} ${row.item}`).includes(query));
     const keys = [...new Set(rows.map(itemAddress).filter(key => key && (AREAS[key] || RACKS[key] || RACKS[key.slice(1)])))];
@@ -79,6 +102,7 @@ export function createView3d(ui) {
   function reset() {
     search.value = '';
     el('#view3d-place').value = '';
+    press('');
     scene?.mark([]);
     scene?.home();
     if (stock) intro();
@@ -98,6 +122,7 @@ export function createView3d(ui) {
     const rows = state.allResults.filter(row => matchesLocation(row, state.locationFilter));
     stock = warehouseStock(rows);
     fillPlaces();
+    fillRacks();
     search.value = '';
     intro();
     if (!['shelfCode', 'partitionCode', 'address'].some(key => ui.isMapped(key))) {
@@ -124,6 +149,10 @@ export function createView3d(ui) {
   search.addEventListener('input', runSearch);
   el('#view3d-home').addEventListener('click', reset);
   el('#view3d-place').addEventListener('change', event => { if (event.target.value) open(event.target.value); else reset(); });
+  el('#view3d-racks').addEventListener('click', event => {
+    const button = event.target.closest('[data-view3d-rack]');
+    if (button && stock) { search.value = ''; open(button.dataset.view3dRack); }
+  });
   panel.addEventListener('click', event => {
     if (event.target.closest('[data-view3d-unmapped]')) { showList('Sem endereço no mapa', stock.unmapped); return; }
     const button = event.target.closest('[data-view3d-item]');

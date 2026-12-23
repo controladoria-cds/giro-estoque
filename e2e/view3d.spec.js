@@ -34,6 +34,15 @@ test('aba 3D: busca, detalhes, endereço e Esc', async ({ page }) => {
   await expect(list).toContainText('1 item com saldo · lado não informado');
   await expect(list).not.toContainText('SEM SALDO', { ignoreCase: true });
 
+  await page.locator('#view3d-racks').getByRole('button', { name: 'I', exact: true }).click();
+  await expect(list.locator('h3')).toHaveText('Estante I · 0I a 4I');
+  await expect(list).toContainText('111 · 2I');
+  await expect(list).not.toContainText('222');
+  await page.locator('#view3d-home').click();
+  await page.locator('.view3d-tag', { hasText: /^A$/ }).click();
+  await expect(list.locator('h3')).toHaveText('Estante A · 0A a 4A');
+  await expect(list).toContainText('222 · 0A');
+
   await page.locator('#view-tabs [data-view="items"]').click();
   await expect(page.locator('#view3d-stage canvas')).toHaveCount(0);
   await expect(page.locator('#result-rows')).toBeVisible();

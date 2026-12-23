@@ -165,6 +165,7 @@ export function renderApp() {
                   <select id="view3d-place" aria-label="Endereço"></select>
                   <button id="view3d-home" class="discreet-button" type="button">Vista inicial</button>
                 </div>
+                <div id="view3d-racks" class="view3d-racks" role="group" aria-label="Ver a estante inteira"></div>
                 <div class="view3d-body">
                   <div class="view3d-frame"><div id="view3d-stage" class="view3d-stage"></div><p id="view3d-status" class="view3d-status" role="status" hidden></p></div>
                   <div id="view3d-list" class="view3d-list" aria-live="polite"></div>
