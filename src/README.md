@@ -17,6 +17,7 @@ Código da aplicação. Sem framework: `template.js` gera o HTML, `main.js` mont
 | `icons.js` | `svgIcon(name)`: ícones SVG inline |
 
 ## Subpastas
+- `warehouse/`: planta e cena 3D da aba 3D.
 - `analysis/`: **regras de negócio** por parte (campos, números, genérica, giro, Analítico, compras, indicadores). Ver `analysis/README.md`.
 - `ui/`: a interface, um módulo por área (consultas ao estado, marcação, tabela, detalhes, visão geral, importação, exportação, preferências, configuração, movimento). Ver `ui/README.md`.
 - `panel/`: "Gerar painel" (painel publicado no SharePoint). Ver `panel/README.md`.

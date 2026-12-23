@@ -87,6 +87,10 @@
 
   /* Medidas de layout */
   --topbar-h: 60px;
+
+  /* Plaquetas da cena 3D (iguais nos dois temas, como a cena) */
+  --scene-tag-bg: #fff;
+  --scene-tag-text: #123a75;
   --dock-w: 360px;
 
   /* Tons semânticos */

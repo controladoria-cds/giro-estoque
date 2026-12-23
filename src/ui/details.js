@@ -9,7 +9,8 @@ export function createDetails(ui) {
   let panelRow = null;
   const DOCK_MIN_WIDTH = 1700;
   const dockQuery = typeof window.matchMedia === 'function' ? window.matchMedia(`(min-width: ${DOCK_MIN_WIDTH}px)`) : null;
-  const docked = () => Boolean(dockQuery?.matches);
+  // Na aba 3D o painel fixo não aparece: os detalhes abrem na gaveta.
+  const docked = () => Boolean(dockQuery?.matches) && el('.shell').dataset.view !== '3d';
   const DOCK_EMPTY = '<p class="dock-empty">Clique em uma linha da tabela para ver os detalhes. Use as setas ↑ e ↓ para navegar entre os itens.</p>';
   function panelParts() {
     return docked()
@@ -41,7 +42,8 @@ export function createDetails(ui) {
     parts.next.disabled = index < 0 || index >= neighbours.length - 1;
     parts.close.disabled = false;
   }
-  function detailRows() { return state.pageRows.filter(row => row.reason); }
+  // No 3D não há vizinhos: as setas não pulam para linhas da tabela.
+  function detailRows() { return el('.shell').dataset.view === '3d' ? [] : state.pageRows.filter(row => row.reason); }
   function openItemPanel(row, trigger) {
     panelTrigger = trigger;
     fillItemPanel(row);
@@ -123,11 +125,10 @@ export function createDetails(ui) {
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeItemPanel();
   });
   el('#item-panel').addEventListener('close', () => {
-    el('#result-rows').querySelectorAll('tr.is-selected').forEach(tr => tr.classList.remove('is-selected'));
     if (panelTrigger?.isConnected) panelTrigger.focus();
     else el('#search').focus();
     panelTrigger = null;
-    panelRow = null;
+    clearDock();
   });
   return { closeItemPanel, openItemPanel, copyCode };
 }

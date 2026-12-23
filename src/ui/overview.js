@@ -185,6 +185,7 @@ export function createOverview(ui) {
     ui.renderResults();
     ui.persistFilters();
     ui.persistImport();
+    ui.render3d();
   }
 
   function updateSummarySelection() {

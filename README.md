@@ -29,6 +29,8 @@ App web local: importa `.xlsx`/`.csv` (relatório Analítico, BBOG6656 ou estoqu
 - Colunas do Analítico: **Descrição**, **Código**, **Posição** (local · prateleira · repartição, ex. `7 · 0 · I`; vazio no fim some, no meio vira `—`), **Qtd. atual**, **Mín. / Máx**, **Valor** (ordenável, com barra relativa; o BBOG6656 usa **Estoque (R$)**), **Ação**, **Sem requisição** (`Dif Dias`).
 - **Detalhes:** O que fazer, Saldo e limites (régua mín/máx), Compra (SC), Movimento e bloqueio; seção sem dado some. Traz **Por que** (a regra que gerou cada ação).
 
+- **Aba 3D** (almoxarifado): mostra onde está cada item com saldo, pelas colunas Cd Prateleira (nível) e Cd Reparticao (estante). Busca por código ou nome, clique num nível, Esc volta à vista inicial. Respeita o filtro de Local. Caixas são ilustrativas; em I e J o sistema não informa o lado. Planta em `src/warehouse/layout.js`.
+
 ## Validação
 Quantidade negativa, mínimo > máximo, status não reconhecido e obrigatório ausente = **Verificar dados** (linha visível, campo em **Dados a revisar**, filtro e cartão próprios). `Ds Motivo Bloqueio` vazio + `Id Bloqueio` = **Desbloqueado** conta como desbloqueado; estados conflitantes = **Verificar dados**, sem ação operacional.
 

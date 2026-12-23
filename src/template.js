@@ -11,6 +11,7 @@ export function renderApp() {
         <nav id="view-tabs" class="view-tabs" aria-label="Telas">
           <button type="button" data-view="overview" aria-current="page">Visão geral</button>
           <button type="button" data-view="items">Itens</button>
+          <button type="button" data-view="3d">3D</button>
         </nav>
         <div class="topbar-actions">
           <div id="topbar-file" class="topbar-file" hidden></div>
@@ -155,6 +156,18 @@ export function renderApp() {
                   <div id="active-filters" class="active-filters" role="group" aria-label="Filtros ativos" hidden><div id="active-filters-text" class="active-chips"></div><button id="clear-filters" class="discreet-button" type="button">Limpar tudo</button></div>
                   <div class="table-scroll"><table id="result-table"><caption class="sr-only">Resultados da análise de estoque</caption><thead id="table-head"></thead><tbody id="result-rows"></tbody></table></div>
                   <div id="table-footer" class="table-footer"><span id="page-status"></span><label class="page-size-control">Itens por página<select id="page-size"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select></label><nav id="pagination" class="pagination" aria-label="Páginas de resultados" hidden><button id="page-previous" type="button">Anterior</button><span id="page-label"></span><button id="page-next" type="button">Próxima</button></nav></div>
+                </div>
+              </section>
+              <section id="view3d" class="view3d" aria-label="Almoxarifado 3D">
+                <div class="view3d-bar">
+                  <h2>Almoxarifado 3D</h2>
+                  <input id="view3d-search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar item no 3D" autocomplete="off">
+                  <select id="view3d-place" aria-label="Endereço"></select>
+                  <button id="view3d-home" class="discreet-button" type="button">Vista inicial</button>
+                </div>
+                <div class="view3d-body">
+                  <div class="view3d-frame"><div id="view3d-stage" class="view3d-stage"></div><p id="view3d-status" class="view3d-status" role="status" hidden></p></div>
+                  <div id="view3d-list" class="view3d-list" aria-live="polite"></div>
                 </div>
               </section>
             </div>

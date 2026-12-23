@@ -1,0 +1,43 @@
+/* Aba 3D: barra com busca e endereço, cena à esquerda e lista à direita. */
+.shell:not([data-view="3d"]) #view3d { display: none; }
+.shell[data-view="3d"] .table-panel,
+.shell[data-view="3d"] #detail-dock,
+.shell[data-view="3d"] #overview,
+.shell[data-view="3d"] #data-quality { display: none; }
+.shell[data-view="3d"] .workspace { grid-template-columns: minmax(0, 1fr); }
+
+.view3d { display: grid; gap: var(--s3); }
+.view3d-bar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.view3d-bar h2 { margin-right: auto; }
+.view3d-bar input,
+.view3d-bar select { min-height: 36px; min-width: 0; }
+.view3d-bar input { flex: 0 1 280px; }
+
+.view3d-body { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
+.view3d-frame,
+.view3d-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.view3d-frame { position: relative; overflow: hidden; height: 60vh; min-height: 320px; }
+.view3d-stage { position: absolute; inset: 0; touch-action: none; }
+.view3d-stage canvas { display: block; }
+.view3d-labels { position: absolute; inset: 0; pointer-events: none; }
+.view3d-status { position: absolute; inset: auto var(--s4) var(--s4); margin: 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text-strong); }
+/* Plaqueta sobre a cena: a cena tem as mesmas cores nos dois temas. */
+.view3d-tag { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; padding: 2px var(--s2); background: var(--scene-tag-bg); color: var(--scene-tag-text); border-radius: var(--r-sm); box-shadow: var(--shadow-1); }
+
+.view3d-list { padding: var(--s4); overflow: auto; max-height: 60vh; }
+.view3d-list h3 { margin: 0; }
+.view3d-list p { margin: var(--s1) 0 var(--s2); color: var(--text-muted); }
+.view3d-list ul { list-style: none; margin: 0; padding: 0; }
+.view3d-list li { border-top: 1px solid var(--line); }
+.view3d-list li button { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); width: 100%; padding: var(--s3) 0; background: none; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.view3d-list li button:hover { background: var(--surface-hover); }
+.view3d-value { text-align: right; font-variant-numeric: tabular-nums; }
+.view3d-name,
+.view3d-list small { grid-column: 1 / -1; }
+.view3d-list small { color: var(--text-muted); }
+
+@media (min-width: 1024px) {
+  .view3d-body { grid-template-columns: minmax(0, 1fr) 360px; }
+  .view3d-frame,
+  .view3d-list { height: calc(100vh - var(--topbar-h) - 150px); min-height: 420px; max-height: none; }
+}

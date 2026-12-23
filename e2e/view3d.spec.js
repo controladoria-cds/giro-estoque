@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+import { attach } from './helpers.js';
+
+const csv = 'Produto;Codigo;Estoque;Vendas;Cd Prateleira;Cd Reparticao;Valor do estoque\nROLAMENTO;111;5;30;2;I;12,50\nCORREIA;222;3;30;0;A;3\nSEM SALDO;333;0;30;2;I;0\nSOLTO;444;7;30;0;0;1';
+
+async function open3d(page) {
+  await page.goto('./');
+  await attach(page, { name: 'dados.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.locator('#view-tabs [data-view="3d"]').click();
+  await expect(page.locator('#view3d-stage canvas')).toBeVisible();
+}
+
+test('aba 3D: busca, detalhes, endereço e Esc', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await open3d(page);
+  const list = page.locator('#view3d-list');
+  await expect(list).toContainText('3 itens com saldo');
+  await expect(list).toContainText('1 sem endereço no mapa');
+
+  await page.locator('#view3d-search').fill('rolamento');
+  await expect(list).toContainText('111 · 2I');
+  await expect(list).toContainText('12,50');
+  await list.getByRole('button', { name: /111/ }).click();
+  await expect(page.locator('#item-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#item-panel')).toBeHidden();
+  await expect(page.locator('#view3d-search')).toHaveValue('rolamento');
+  await page.locator('#view3d-home').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#view3d-search')).toHaveValue('');
+
+  await page.locator('#view3d-place').selectOption('2I');
+  await expect(list).toContainText('1 item com saldo · lado não informado');
+  await expect(list).not.toContainText('SEM SALDO', { ignoreCase: true });
+
+  await page.locator('#view-tabs [data-view="items"]').click();
+  await expect(page.locator('#view3d-stage canvas')).toHaveCount(0);
+  await expect(page.locator('#result-rows')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('aba 3D: clicar numa estante abre o endereço e a cena preenche o quadro', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open3d(page);
+  const canvas = page.locator('#view3d-stage canvas');
+  const frame = await page.locator('.view3d-frame').boundingBox();
+  const size = await canvas.boundingBox();
+  expect(Math.abs(size.width - frame.width)).toBeLessThan(4);
+  // clica na etiqueta da estante A e um pouco abaixo dela, onde está a estante
+  const tag = await page.locator('.view3d-tag', { hasText: /^A$/ }).boundingBox();
+  await page.mouse.click(tag.x + tag.width / 2, tag.y + tag.height + 40);
+  await expect(page.locator('#view3d-list h3')).toHaveText(/Endereço \dA/);
+  await page.screenshot({ path: 'test-results/view3d.png' });
+});

@@ -7,3 +7,4 @@ export * from './analysis/giro.js';
 export * from './analysis/analitico.js';
 export * from './analysis/purchase-rules.js';
 export * from './analysis/indicators.js';
+export { FLAT_PLACES, itemAddress, warehouseStock } from './analysis/address.js';
