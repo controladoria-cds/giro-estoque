@@ -62,7 +62,7 @@
 - `three` como devDependency; script gera um único ESM em `vendor/` (Three + OrbitControls) para funcionar sem build e offline; entra no `APP_SHELL`.
 - Carregado só ao abrir a aba 3D (`import()`).
 - Painel publicado leva o 3D junto (modelo regenerado).
-- Desenhar só quando algo muda (sem laço contínuo); caixas instanciadas.
+- Desenhar só quando algo muda; juntar geometria por material, sombra calculada uma vez, oclusão de ambiente só com a câmera parada. Meta: 60 quadros por segundo ao arrastar.
 - Regra de endereço e agrupamento em módulo puro, com testes; a UI não reimplementa regra.
 - READMEs e `README.md` da raiz atualizados.
 
