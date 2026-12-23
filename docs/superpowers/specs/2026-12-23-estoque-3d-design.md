@@ -49,7 +49,7 @@
 - Clique no nível: lista lateral (código, nome, saldo, valor, ação); clicar no item abre os detalhes já existentes.
 - Busca por código ou nome: acende os níveis encontrados e aproxima a câmera.
 - Botão "Cor por valor parado": pinta as caixas em escala de um só matiz, com legenda em R$. Valor parado = mesma regra do ranking por local (`analysis/indicators.js`), agrupada por endereço. Desligado por padrão.
-- Item com saldo zero: não desenha caixa, mas aparece na lista e na busca (decisão de quem escreveu).
+- Item com saldo zero ou negativo não aparece no 3D: sem caixa, fora da lista, da busca e da cor (pedido do usuário).
 - Cor por valor: soma o valor parado de todos os itens exibidos no endereço, sem excluir os locais 1 e 298 (decisão de quem escreveu).
 - A sala tem vários códigos de Local (ex.: 3, 4, 7, 298, 625); o endereço é a letra, não o Local.
 - Respeita o filtro de Local já existente; os demais filtros da tabela não afetam o 3D.
