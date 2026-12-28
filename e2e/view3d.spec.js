@@ -32,7 +32,7 @@ test('aba 3D: busca, detalhes, estante e Esc', async ({ page }) => {
 
   await page.locator('#view3d-racks').getByRole('button', { name: 'I', exact: true }).click();
   await expect(list.locator('h3')).toHaveText('Estante I · 0I a 4I');
-  await expect(list).toContainText('1 item com saldo · lado não informado');
+  await expect(list).toContainText('1 item com saldo');
   await expect(list).toContainText('111 · 2I');
   await expect(list).not.toContainText('222');
   await expect(list).not.toContainText('SEM SALDO', { ignoreCase: true });

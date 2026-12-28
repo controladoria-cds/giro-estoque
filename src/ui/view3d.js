@@ -36,10 +36,10 @@ export function createView3d(ui) {
     return `<li><button type="button" data-view3d-item="${index}"><strong>${escapeHtml(row.sku || `Linha ${row.row}`)} · ${escapeHtml(key || 'sem endereço')}</strong><span class="view3d-value">${escapeHtml(value)}</span><span class="view3d-name">${escapeHtml(displayItemName(row.item))}</span><small>Qtde ${escapeHtml(row.stock.toLocaleString('pt-BR'))}${row.localCode ? ` · Local ${escapeHtml(row.localCode)}` : ''}${escapeHtml(days)}${action ? ` · ${escapeHtml(action)}` : ''}</small></button></li>`;
   }
 
-  function showList(title, rows, note = '') {
+  function showList(title, rows) {
     shown = rows;
     const place = state.locationFilter ? ` · Local ${state.locationFilter}` : '';
-    panel.innerHTML = `<h3>${escapeHtml(title)}</h3><p>${rows.length} ${rows.length === 1 ? 'item' : 'itens'} com saldo${escapeHtml(note + place)}</p><ul>${rows.map(itemHtml).join('')}</ul>`;
+    panel.innerHTML = `<h3>${escapeHtml(title)}</h3><p>${rows.length} ${rows.length === 1 ? 'item' : 'itens'} com saldo${escapeHtml(place)}</p><ul>${rows.map(itemHtml).join('')}</ul>`;
     panel.scrollTop = 0;
   }
 
@@ -67,16 +67,15 @@ export function createView3d(ui) {
     const keys = Array.from({ length: stock.maxLevel + 1 }, (_, level) => `${level}${letter}`);
     scene?.mark(keys);
     scene?.focus(keys[Math.floor(stock.maxLevel / 2)], RACKS[letter].width);
-    showList(`Estante ${letter} · 0${letter} a ${stock.maxLevel}${letter}`, keys.flatMap(key => stock.places.get(key) ?? []), RACKS[letter].twoSided ? ' · lado não informado' : '');
+    showList(`Estante ${letter} · 0${letter} a ${stock.maxLevel}${letter}`, keys.flatMap(key => stock.places.get(key) ?? []));
   }
 
   function open(key) {
     press(RACKS[key] || AREAS[key] ? key : key.slice(1));
     if (isRack(key)) { openRack(key); return; }
-    const twoSided = RACKS[key.slice(1)]?.twoSided;
     scene?.mark([key]);
     scene?.focus(key);
-    showList(placeTitle(key), stock.places.get(key) ?? [], twoSided ? ' · lado não informado' : '');
+    showList(placeTitle(key), stock.places.get(key) ?? []);
   }
 
   function runSearch() {

@@ -33,7 +33,7 @@
 ## Endereço
 - `<nível><estante>`, ex.: `0I`. Nível 0 = embaixo, cresce para cima.
 - Sem posição lateral.
-- I e J têm itens nos dois lados; o sistema não diz qual. O nível é um só: caixas visíveis dos dois lados, destaque no nível inteiro, e a lista avisa "lado não informado".
+- I e J têm itens nos dois lados; o sistema não diz qual. O nível é um só: caixas visíveis dos dois lados, destaque no nível inteiro. A lista não avisa sobre o lado (pedido do usuário).
 - Nível = `Cd Prateleira` (`shelfCode`, 0–5); estante = `Cd Reparticao` (`partitionCode`, letra). Conferido no BBOG4460 (583 linhas). `Cd Divisao` é ignorado.
 - Q = contêiner fora do almoxarifado (contêiner branco externo). R e S = itens pelos cantos, sem prateleira (desenhar como áreas no chão). Nos três vale a letra; o nível é ignorado.
 - R e S só aparecem quando têm item com saldo.
