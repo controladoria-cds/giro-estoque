@@ -33,7 +33,7 @@ export function createView3d(ui) {
     // A planilha traz o valor do saldo inteiro; a lista mostra o unitário.
     const value = Number.isFinite(row.stockValue) && row.stock > 0 ? `${itemCurrency(row.stockValue / row.stock)} un.` : '';
     const action = (row.actions ?? [row.action]).filter(Boolean).join(', ');
-    return `<li><button type="button" data-view3d-item="${index}"><strong>${escapeHtml(row.sku || `Linha ${row.row}`)} · ${escapeHtml(key || 'sem endereço')}</strong><span class="view3d-value">${escapeHtml(value)}</span><span class="view3d-name">${escapeHtml(displayItemName(row.item))}</span><small>Qtde ${escapeHtml(row.stock.toLocaleString('pt-BR'))}${escapeHtml(days)}${action ? ` · ${escapeHtml(action)}` : ''}</small></button></li>`;
+    return `<li><button type="button" data-view3d-item="${index}"><strong>${escapeHtml(row.sku || `Linha ${row.row}`)} · ${escapeHtml(key || 'sem endereço')}</strong><span class="view3d-value">${escapeHtml(value)}</span><span class="view3d-name">${escapeHtml(displayItemName(row.item))}</span><small>Qtde ${escapeHtml(row.stock.toLocaleString('pt-BR'))}${row.localCode ? ` · Local ${escapeHtml(row.localCode)}` : ''}${escapeHtml(days)}${action ? ` · ${escapeHtml(action)}` : ''}</small></button></li>`;
   }
 
   function showList(title, rows, note = '') {
