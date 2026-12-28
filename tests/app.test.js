@@ -178,7 +178,7 @@ test('modo Analítico mostra as oito colunas fixas com posição combinada e val
 
 test('a coluna Valor mostra a barra do peso de cada item e o esqueleto some depois da importação', async t => {
   const app = await boot(t);
-  await app.csv('Nm Item;Cd Item;Cd Local Estoque;Qtde Atual;Qnt Min;Qnt Max;Dif Dias;Itens Acima de 90 dias;Ds Motivo Bloqueio;Id Bloqueio;Vl Saldo\nPeça A;001;7;5;10;20;200;Acima de 90;;Desbloqueado;100\nPeça B;002;7;5;10;20;200;Acima de 90;;Desbloqueado;25\nPeça C;003;7;0;10;20;100;Acima de 90;;Desbloqueado;0');
+  await app.csv('Nm Item;Cd Item;Cd Local Estoque;Qtde Atual;Qnt Min;Qnt Max;Dif Dias;Itens Acima de 90 dias;Ds Motivo Bloqueio;Id Bloqueio;Vl Saldo\nPeça A;001;7;5;10;20;200;Acima de 90;;Desbloqueado;100\nPeça B;002;7;5;10;20;200;Acima de 90;;Desbloqueado;25\nPeça C;003;7;0;10;20;80;Acima de 90;;Desbloqueado;0');
   const hidden = app.el('#show-hidden');
   hidden.checked = true;
   hidden.dispatchEvent(new hidden.ownerDocument.defaultView.Event('change'));

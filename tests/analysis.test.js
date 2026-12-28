@@ -337,8 +337,8 @@ test('SC aberta: desconta da sugestão, compra o restante e pede revisão quando
   assert.equal(openPurchaseRequests(purchases.get('8001'), 4).length, 2);
 });
 
-test('fora do app: só saldo zerado junto com 180 dias ou mais sem requisição', () => {
-  const out = [[0, 180, true], [0, 900, true], [0, 179, false], [1, 900, false], [0, null, false], [null, 900, false]];
+test('fora do app: só saldo zerado junto com 90 dias ou mais sem requisição', () => {
+  const out = [[0, 90, true], [0, 900, true], [0, 89, false], [1, 900, false], [0, null, false], [null, 900, false]];
   for (const [stock, daysSince, expected] of out) assert.equal(isDiscarded({ stock, daysSince }), expected, `${stock}/${daysSince}`);
 });
 
