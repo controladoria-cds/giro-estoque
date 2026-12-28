@@ -21,6 +21,8 @@ test('aba 3D: busca, detalhes, estante e Esc', async ({ page }) => {
   await page.locator('#view3d-search').fill('rolamento');
   await expect(list).toContainText('111 · 2I');
   await expect(list).toContainText('2,50 un.');
+  await expect(page.locator('#view3d-total')).toHaveText(/Valor em estoque: R\$\s16,50/);
+  await expect(list.locator('p').first()).toContainText('12,50');
   await list.getByRole('button', { name: /111/ }).click();
   await expect(page.locator('#item-panel')).toBeVisible();
   await page.keyboard.press('Escape');

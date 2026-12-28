@@ -8,7 +8,8 @@
 
 .view3d { display: grid; gap: var(--s3); }
 .view3d-bar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-.view3d-bar h2 { margin-right: auto; }
+.view3d-bar h2 { margin-right: var(--s3); }
+.view3d-total { margin: 0 auto 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .view3d-bar input { min-height: 36px; min-width: 0; }
 .view3d-bar input { flex: 0 1 280px; }
 

@@ -36,10 +36,18 @@ export function createView3d(ui) {
     return `<li><button type="button" data-view3d-item="${index}"><strong>${escapeHtml(row.sku || `Linha ${row.row}`)} · ${escapeHtml(key || 'sem endereço')}</strong><span class="view3d-value">${escapeHtml(value)}</span><span class="view3d-name">${escapeHtml(displayItemName(row.item))}</span><small>Qtde ${escapeHtml(row.stock.toLocaleString('pt-BR'))}${row.localCode ? ` · Local ${escapeHtml(row.localCode)}` : ''}${escapeHtml(days)}${action ? ` · ${escapeHtml(action)}` : ''}</small></button></li>`;
   }
 
+  // Soma do valor do saldo; vazio quando a planilha não traz valor.
+  function money(rows) {
+    const values = rows.map(row => row.stockValue).filter(Number.isFinite);
+    return values.length ? itemCurrency(values.reduce((sum, value) => sum + value, 0)) : '';
+  }
+
   function showList(title, rows) {
     shown = rows;
     const place = state.locationFilter ? ` · Local ${state.locationFilter}` : '';
-    panel.innerHTML = `<h3>${escapeHtml(title)}</h3><p>${rows.length} ${rows.length === 1 ? 'item' : 'itens'} com saldo${escapeHtml(place)}</p><ul>${rows.map(itemHtml).join('')}</ul>`;
+    const total = money(rows);
+    const value = total ? ` · ${total}` : '';
+    panel.innerHTML = `<h3>${escapeHtml(title)}</h3><p>${rows.length} ${rows.length === 1 ? 'item' : 'itens'} com saldo${escapeHtml(value + place)}</p><ul>${rows.map(itemHtml).join('')}</ul>`;
     panel.scrollTop = 0;
   }
 
@@ -112,6 +120,8 @@ export function createView3d(ui) {
     const run = token;
     const rows = state.allResults.filter(row => matchesLocation(row, state.locationFilter));
     stock = warehouseStock(rows);
+    const total = money([...stock.places.values(), stock.unmapped].flat());
+    el('#view3d-total').textContent = total ? `Valor em estoque: ${total}` : '';
     fillRacks();
     search.value = '';
     intro();

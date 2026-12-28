@@ -161,6 +161,7 @@ export function renderApp() {
               <section id="view3d" class="view3d" aria-label="Almoxarifado 3D">
                 <div class="view3d-bar">
                   <h2>Almoxarifado 3D</h2>
+                  <p id="view3d-total" class="view3d-total"></p>
                   <input id="view3d-search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar item no 3D" autocomplete="off">
                   <button id="view3d-home" class="discreet-button" type="button">Vista inicial</button>
                 </div>
