@@ -52,10 +52,10 @@ function readRow(cells, mapping, rowNumber, numberFormat) {
   return { base, localNumber };
 }
 
-// Situação do bloqueio. Sem motivo informado, o Id Bloqueio "Desbloqueado" vale como motivo.
+// Situação do bloqueio. Coluna vazia conta como Desbloqueado, salvo se a outra disser bloqueado.
 function blockState({ blockReason, blockId }) {
   const rawReason = normalize(blockReason);
-  const id = normalize(blockId);
+  const id = normalize(blockId) || (['', 'desbloqueado'].includes(rawReason) ? 'desbloqueado' : '');
   const reason = rawReason || (id === 'desbloqueado' ? 'desbloqueado' : '');
   return { rawReason, id, reason, blocked: blockId ? id.startsWith('bloqueado') : false };
 }
@@ -219,7 +219,7 @@ export function analyzeAnalitico(rows, mapping, firstRow = 2, { numberFormat = '
     if (issues.length && !(noLimits298 && base.stock !== null && base.stock >= 0)) return { ...base, reason: `Corrigir na planilha: ${issues.join('; ')}.` };
     const { stock, minimum, maximum, daysSince, blockReason, blockId } = base;
     const details = [daysSince === null ? '' : `${formatNumber(daysSince)} dias desde a última requisição`, blockReason, blockId ? `Id Bloqueio: ${blockId}` : ''].filter(Boolean);
-    if (!block.rawReason && block.reason === 'desbloqueado') details.push('Motivo do bloqueio considerado como Desbloqueado pelo Id Bloqueio.');
+    if (!block.rawReason && block.reason === 'desbloqueado') details.push(blockId ? 'Motivo do bloqueio considerado como Desbloqueado pelo Id Bloqueio.' : 'Colunas de bloqueio vazias: consideradas Desbloqueado.');
     const blocking = blockActions(base, localNumber, block);
     const willBlock = blocking.actions.some(action => action.startsWith('BLOQUEAR'));
     const buying = purchaseActions(base, localNumber, block.blocked, willBlock, purchases);

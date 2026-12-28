@@ -32,7 +32,7 @@ App web local: importa `.xlsx`/`.csv` (relatório Analítico, BBOG6656 ou estoqu
 - **Aba 3D** (almoxarifado): mostra onde está cada item com saldo, pelas colunas Cd Prateleira (nível) e Cd Reparticao (estante). Busca por código ou nome, botão da letra (estante inteira), clique num nível (só ele), Esc volta à vista inicial. Respeita o filtro de Local. Caixas são ilustrativas. No topo, o valor total em estoque; na lista, o valor do que está selecionado. Planta em `src/warehouse/layout.js`.
 
 ## Validação
-Quantidade negativa, mínimo > máximo, status não reconhecido e obrigatório ausente = **Verificar dados** (linha visível, campo em **Dados a revisar**, filtro e cartão próprios). `Ds Motivo Bloqueio` vazio + `Id Bloqueio` = **Desbloqueado** conta como desbloqueado; estados conflitantes = **Verificar dados**, sem ação operacional.
+Quantidade negativa, mínimo > máximo, status não reconhecido e obrigatório ausente = **Verificar dados** (linha visível, campo em **Dados a revisar**, filtro e cartão próprios). Coluna de bloqueio vazia (`Ds Motivo Bloqueio`, `Id Bloqueio` ou as duas) conta como **Desbloqueado**, salvo se a outra disser bloqueado; estados conflitantes = **Verificar dados**, sem ação operacional.
 
 ## Regras de ação (Analítico)
 - `Dif Dias >= 90`, `Qtde Atual > 0`, Desbloqueado: **BLOQUEAR**.

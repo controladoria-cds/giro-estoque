@@ -124,7 +124,7 @@ test('mantém visíveis as linhas inválidas e informa o campo que precisa de co
   const mapping = suggestMapping(['Nm Item', 'Qtde Atual', 'Dif Dias', 'Ds Motivo Bloqueio', 'Id Bloqueio', 'Qnt Min', 'Qnt Max', 'Itens Acima de 90 dias', 'Cd Local Estoque']);
   const results = analyzeAnalitico([
     ['Saldo negativo', -1, 180, 'Desbloqueado', 'Desbloqueado', 0, 0, 'Sem Saldo', 7],
-    ['Status ausente', 2, 180, '', '', 0, 0, 'Item com Giro', 7],
+    ['Status ausente', 2, 180, '', 'Bloqueado', 0, 0, 'Item com Giro', 7],
     ['Limites invertidos', 2, 180, 'Desbloqueado', 'Desbloqueado', 8, 4, 'Item com Giro', 7],
   ], mapping);
 
@@ -354,4 +354,11 @@ test('local 298 sem mín./máx. não pede verificar dados, mas saldo inválido c
   const run = (stock, minimum, maximum, localCode) => analyzeAnalitico([['Peça', stock, minimum, maximum, localCode, '', '', '']], mapping)[0];
   for (const limits of [[0, 0], ['', ''], [0, '']]) assert.equal(run(5, ...limits, 298).actions.includes('Verificar dados'), false);
   for (const item of [run(5, 0, 0, 7), run(5, 2, 4, 298), run('', 0, 0, 298), run(-1, 0, 0, 298)]) assert.deepEqual(item.actions, ['Verificar dados']);
+});
+
+test('bloqueio vazio conta como Desbloqueado, mas não contradiz a outra coluna', () => {
+  const mapping = { item: 0, stock: 1, minimum: 2, maximum: 3, classification: 4, blockReason: 5, blockId: 6 };
+  const run = (reason, id) => analyzeAnalitico([['Peça', 1, 4, 8, 'Giro', reason, id]], mapping)[0];
+  for (const item of [run('', ''), run('Desbloqueado', ''), run('', 'Desbloqueado')]) assert.deepEqual(item.actions, ['COMPRAR']);
+  for (const item of [run('Bloqueado por saldo', ''), run('', 'Bloqueado'), run('outro', '')]) assert.deepEqual(item.actions, ['Verificar dados']);
 });
