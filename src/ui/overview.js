@@ -110,7 +110,7 @@ export function createOverview(ui) {
       });
       if (run !== refreshRun) return;
       setProgress(null);
-      state.allResults = analitico ? analyzed.filter(row => !isDiscarded(row)) : analyzed;
+      state.allResults = analyzed.filter(row => !isDiscarded(row));
       if (analitico && !ui.panelMode && ui.isMapped('stockValue')) saveHistoryPoint();
     }
     state.results = analitico && !el('#show-hidden').checked ? state.allResults.filter(row => !row.hidden) : state.allResults;

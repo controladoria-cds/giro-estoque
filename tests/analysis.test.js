@@ -341,3 +341,10 @@ test('fora do app: só saldo zerado junto com 180 dias ou mais sem requisição'
   const out = [[0, 180, true], [0, 900, true], [0, 179, false], [1, 900, false], [0, null, false], [null, 900, false]];
   for (const [stock, daysSince, expected] of out) assert.equal(isDiscarded({ stock, daysSince }), expected, `${stock}/${daysSince}`);
 });
+
+test('fora do app: refeitório é o local 625 em 1S, com ou sem saldo', () => {
+  const row = (localCode, shelfCode, partitionCode) => ({ stock: 5, daysSince: 1, localCode, shelfCode, partitionCode });
+  assert.equal(isDiscarded(row('625', '1', 'S')), true);
+  assert.equal(isDiscarded(row(625, '1', 's')), true);
+  for (const other of [row('7', '1', 'S'), row('625', '0', 'S'), row('625', '2', 'G'), row('625', '', '')]) assert.equal(isDiscarded(other), false);
+});

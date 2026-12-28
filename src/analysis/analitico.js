@@ -203,8 +203,10 @@ function limitAction({ stock, minimum, maximum, daysSince, obsoleteLocation }, b
   return null;
 }
 
-// Fora do app inteiro: saldo zerado e 180 dias ou mais sem requisição (não se compra de novo).
-export const isDiscarded = ({ stock, daysSince }) => stock === 0 && daysSince >= 180;
+// Fora do app inteiro: saldo zerado e 180 dias ou mais sem requisição (não se compra de novo),
+// e o refeitório (local 625 em 1S), que é só contábil: não há nada fisicamente no almoxarifado.
+export const isDiscarded = ({ stock, daysSince, localCode, shelfCode, partitionCode }) => (stock === 0 && daysSince >= 180)
+  || (String(localCode).trim() === '625' && `${shelfCode}${partitionCode}`.toUpperCase().replace(/\s/g, '') === '1S');
 
 export function analyzeAnalitico(rows, mapping, firstRow = 2, { numberFormat = 'pt-BR', purchases = null } = {}) {
   return rows.map((cells, index) => {
