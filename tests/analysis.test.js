@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, analyzeAnalitico, analyzeGiro, findHeaderRow, itemKey, pickPurchaseRequest, purchaseInProgress, openPurchaseQuantity, openPurchaseRequests, scCoverageText, purchaseStage, suggestMapping, summarizeLocationTotal } from '../src/analysis.js';
+import { analyze, analyzeAnalitico, isDiscarded, analyzeGiro, findHeaderRow, itemKey, pickPurchaseRequest, purchaseInProgress, openPurchaseQuantity, openPurchaseRequests, scCoverageText, purchaseStage, suggestMapping, summarizeLocationTotal } from '../src/analysis.js';
 
 test('reconhece cabeçalhos comuns e recomenda ações distintas', () => {
   const mapping = suggestMapping(['Produto', 'Estoque Atual', 'Vendas 30 dias', 'Prazo de reposição']);
@@ -335,4 +335,9 @@ test('SC aberta: desconta da sugestão, compra o restante e pede revisão quando
   assert.deepEqual(results.map(row => row.hidden), [false, false, false, false, true], 'REVISAR SC aparece; compra em andamento fica oculta');
   assert.equal(openPurchaseQuantity(request({ orderBalance: 0, quantity: 4 })), 4);
   assert.equal(openPurchaseRequests(purchases.get('8001'), 4).length, 2);
+});
+
+test('fora do app: só saldo zerado junto com 180 dias ou mais sem requisição', () => {
+  const out = [[0, 180, true], [0, 900, true], [0, 179, false], [1, 900, false], [0, null, false], [null, 900, false]];
+  for (const [stock, daysSince, expected] of out) assert.equal(isDiscarded({ stock, daysSince }), expected, `${stock}/${daysSince}`);
 });

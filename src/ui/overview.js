@@ -1,6 +1,6 @@
 // Análise e visão geral: refresh (roda as regras), indicadores em reais, cartões, gráfico,
 // filtros de posição e aviso de filtros ativos.
-import { AGING_BUCKETS, agingSummary, analyze, analyzeAnalitico, analyzeGiro, fields, idleByLocation, normalizeLocalKey, stockHealth, summarizeLocationTotal } from '../analysis.js';
+import { AGING_BUCKETS, agingSummary, analyze, analyzeAnalitico, analyzeGiro, fields, idleByLocation, isDiscarded, normalizeLocalKey, stockHealth, summarizeLocationTotal } from '../analysis.js';
 import { actionCounts, actionValues, dataIssueSummary, locationOptions, matchesLocation, matchesPosition, prioritizeActionCounts, processInChunks } from '../dashboard.js';
 import { mergeHistory, recordHistory } from '../saved-import.js';
 import { ANALITICO_ACTIONS, GENERIC_ACTIONS, GIRO_ACTIONS, buildAgingChartMarkup, buildFilterChips, buildHealthMarkup, buildRankingMarkup, buildSummaryMarkup, buildTrendMarkup, buildTotalMarkup, escapeHtml, realCurrency, resultColumns, summaryGridLayout } from './markup.js';
@@ -110,7 +110,7 @@ export function createOverview(ui) {
       });
       if (run !== refreshRun) return;
       setProgress(null);
-      state.allResults = analyzed;
+      state.allResults = analitico ? analyzed.filter(row => !isDiscarded(row)) : analyzed;
       if (analitico && !ui.panelMode && ui.isMapped('stockValue')) saveHistoryPoint();
     }
     state.results = analitico && !el('#show-hidden').checked ? state.allResults.filter(row => !row.hidden) : state.allResults;

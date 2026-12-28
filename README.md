@@ -46,6 +46,7 @@ Quantidade negativa, mínimo > máximo, status não reconhecido e obrigatório a
   - SCs cobrem tudo: **COMPRA EM ANDAMENTO** (oculta por padrão).
   - Cobrem parte: segue **COMPRAR** com o restante e aviso **SC insuficiente** (tabela: `cobre 3 de 7`, `, não chega ao mín.`; Por que; detalhes; coluna **Cobertura da SC** na exportação).
 - SC aberta em item sem necessidade de compra (saldo ≥ mínimo, 90+ dias sem requisição, local 1/298, bloqueado ou com bloqueio recomendado): **REVISAR SC**. O Por que diz onde o saldo chega com a SC (saldo + a receber) frente aos limites.
+- **Fora do app** (tabela, indicadores, 3D e exportações): saldo 0 **e** 180 dias ou mais sem requisição (Analítico).
 - **Ocultos por padrão:** Sem ação definida, COMPRA EM ANDAMENTO e itens com `Qtde Atual = 0`, Min = 0, Max = 0, Desbloqueado. Mostrar: **Ver N itens sem ação** ou **Mostrar itens ocultos**; o aviso **Itens ocultos incluídos** (ou **Somente itens ocultos**) os esconde de novo.
 
 ## SNAC0540 (compras)
