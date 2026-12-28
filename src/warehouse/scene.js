@@ -203,9 +203,11 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     for (let k = 0; k < 3; k += 1) box(group, width * 0.26, 0.07 + rnd() * 0.13, 0.13, pick([M.part, M.bag, CARDS[1], M.part]), x + (rnd() - 0.5) * width * 0.5, y + 0.11, z + (rnd() - 0.5) * 0.26, 0.03);
   }
   function fill(group, width, y, rows, z, kind) {
-    const items = units(rows);
+    // 'line': um volume por item, todos à vista (fileiras do contêiner).
+    const line = kind === 'line';
+    const items = line ? rows : units(rows);
     const bins = kind === 'bin';
-    const count = Math.min(items.length, Math.floor((width - 0.2) / (bins ? 0.5 : 0.4)));
+    const count = line ? items.length : Math.min(items.length, Math.floor((width - 0.2) / (bins ? 0.5 : 0.4)));
     if (!count) return;
     const cell = Math.min(bins ? 0.56 : 1.25, (width - 0.2) / count);
     for (let i = 0; i < count; i += 1) {
@@ -305,9 +307,9 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
 
   function container3d(group, key, { width, depth }) {
     const height = 2.9;
-    box(group, 0.1, height, depth, M.white, width / 2, height / 2, 0);
     box(group, width, height, 0.1, M.white, 0, height / 2, -depth / 2);
-    box(group, 0.1, 0.9, depth, M.white, -width / 2, 0.45, 0);
+    // Laterais baixas: as fileiras encostadas nelas ficam à vista.
+    for (const x of [-width / 2, width / 2]) box(group, 0.1, 0.9, depth, M.white, x, 0.45, 0);
     for (const x of [-width / 2, width / 2]) for (const z of [-depth / 2, depth / 2]) box(group, 0.18, height + 0.06, 0.18, M.whiteFlat, x, height / 2, z, 0.02);
     for (const z of [-depth / 2, depth / 2]) box(group, width, 0.14, 0.16, M.whiteFlat, 0, height, z);
     for (const x of [-width / 2, width / 2]) box(group, 0.16, 0.14, depth, M.whiteFlat, x, height, 0);
@@ -357,8 +359,20 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
       for (const [w, d, x, z] of [[width, 0.08, 0, -depth / 2], [width, 0.08, 0, depth / 2], [0.08, depth, -width / 2, 0], [0.08, depth, width / 2, 0]]) box(group, w, 0.012, d, M.line, x, 0.01, z);
       slot(key, group, width, 1.3, depth, 0.02);
     }
-    const perRow = Math.max(1, Math.floor((width - 0.2) / 0.6));
-    for (let line = 0; line < 3; line += 1) fill(group, width - 0.1, isContainer ? 0.15 : 0.03, rows.slice(line * perRow, (line + 1) * perRow), (line - 1) * Math.min(1.4, depth / 3.4));
+    if (isContainer) {
+      // Uma fileira em cada lateral; o meio e o fundo ficam livres.
+      const half = Math.ceil(rows.length / 2);
+      [rows.slice(0, half), rows.slice(half)].forEach((side, index) => {
+        const lane = new THREE.Group();
+        lane.position.x = (index ? 1 : -1) * (width / 2 - 0.4);
+        lane.rotation.y = Math.PI / 2;
+        group.add(lane);
+        fill(lane, depth - 0.2, 0.15, side, 0, 'line');
+      });
+    } else {
+      const perRow = Math.max(1, Math.floor((width - 0.2) / 0.6));
+      for (let line = 0; line < 3; line += 1) fill(group, width - 0.1, 0.03, rows.slice(line * perRow, (line + 1) * perRow), (line - 1) * Math.min(1.4, depth / 3.4));
+    }
     label(group, spec.title, isContainer ? 3.7 : 1.9, key);
   }
 
@@ -406,11 +420,13 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     const found = slots.get(key);
     if (!found) return;
     const target = found.group.localToWorld(new THREE.Vector3(0, found.hit.position.y, 0));
+    // O contêiner é fundo: mirar um pouco à frente enquadra as fileiras inteiras.
+    if (key === 'Q') target.z += 1.2;
     const thin = RACKS[key]?.kind === 'thin';
     const front = AREAS[key]
       ? new THREE.Vector3(-0.2, 0.8, 0.7)
       : new THREE.Vector3(0.2, thin ? 0.3 : wide ? 0.9 : 0.82, 0.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), found.group.rotation.y);
-    const position = target.clone().addScaledVector(front.normalize(), wide ? Math.max(13, wide * 1.7) : thin ? 9 : 11);
+    const position = target.clone().addScaledVector(front.normalize(), wide ? Math.max(13, wide * 1.7) : thin ? 9 : key === 'Q' ? 15 : 11);
     const from = camera.position.clone();
     const aim = controls.target.clone();
     const started = performance.now();
