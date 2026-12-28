@@ -348,3 +348,10 @@ test('fora do app: refeitório é o local 625 em 1S, com ou sem saldo', () => {
   assert.equal(isDiscarded(row(625, '1', 's')), true);
   for (const other of [row('7', '1', 'S'), row('625', '0', 'S'), row('625', '2', 'G'), row('625', '', '')]) assert.equal(isDiscarded(other), false);
 });
+
+test('local 298 sem mín./máx. não pede verificar dados, mas saldo inválido continua pedindo', () => {
+  const mapping = { item: 0, stock: 1, minimum: 2, maximum: 3, localCode: 4, classification: 5, blockReason: 6, blockId: 7 };
+  const run = (stock, minimum, maximum, localCode) => analyzeAnalitico([['Peça', stock, minimum, maximum, localCode, '', '', '']], mapping)[0];
+  for (const limits of [[0, 0], ['', ''], [0, '']]) assert.equal(run(5, ...limits, 298).actions.includes('Verificar dados'), false);
+  for (const item of [run(5, 0, 0, 7), run(5, 2, 4, 298), run('', 0, 0, 298), run(-1, 0, 0, 298)]) assert.deepEqual(item.actions, ['Verificar dados']);
+});

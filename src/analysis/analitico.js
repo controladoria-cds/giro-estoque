@@ -213,7 +213,10 @@ export function analyzeAnalitico(rows, mapping, firstRow = 2, { numberFormat = '
     const { base, localNumber } = readRow(cells, mapping, index + firstRow, numberFormat);
     const block = blockState(base);
     const issues = dataIssues(base, localNumber, mapping, block);
-    if (issues.length) return { ...base, reason: `Corrigir na planilha: ${issues.join('; ')}.` };
+    // Local obsoleto 298 sem mín./máx. (zerado ou vazio): campo faltando não pede revisão, desde
+    // que o saldo seja válido; as regras que dependem do que falta simplesmente não se aplicam.
+    const noLimits298 = localNumber === 298 && [base.minimum, base.maximum].every(limit => limit === null || limit === 0);
+    if (issues.length && !(noLimits298 && base.stock !== null && base.stock >= 0)) return { ...base, reason: `Corrigir na planilha: ${issues.join('; ')}.` };
     const { stock, minimum, maximum, daysSince, blockReason, blockId } = base;
     const details = [daysSince === null ? '' : `${formatNumber(daysSince)} dias desde a última requisição`, blockReason, blockId ? `Id Bloqueio: ${blockId}` : ''].filter(Boolean);
     if (!block.rawReason && block.reason === 'desbloqueado') details.push('Motivo do bloqueio considerado como Desbloqueado pelo Id Bloqueio.');
