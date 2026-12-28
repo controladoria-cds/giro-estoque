@@ -23,8 +23,8 @@ export function itemAddress(row) {
   return parse(`${shelf}${partition}`) || parse(partition) || parse(shelf) || parse(clean(row.address));
 }
 
-// Refeitório: o local 625 em 1S é só contábil, não há nada fisicamente no almoxarifado.
-const onlyOnPaper = row => clean(row.localCode) === '625' && `${clean(row.shelfCode)}${clean(row.partitionCode)}` === '1S';
+// Refeitório (local 625): em 1S ou sem endereço é só contábil, não há nada fisicamente no almoxarifado.
+const onlyOnPaper = (row, key) => clean(row.localCode) === '625' && (!key || `${clean(row.shelfCode)}${clean(row.partitionCode)}` === '1S');
 
 // Só o que tem saldo ocupa lugar. places: endereço → linhas; unmapped: linhas sem lugar no mapa.
 export function warehouseStock(rows) {
@@ -32,8 +32,9 @@ export function warehouseStock(rows) {
   const unmapped = [];
   let maxLevel = 4;
   for (const row of rows) {
-    if (!(row.stock > 0) || onlyOnPaper(row)) continue;
+    if (!(row.stock > 0)) continue;
     const key = itemAddress(row);
+    if (onlyOnPaper(row, key)) continue;
     if (!key) { unmapped.push(row); continue; }
     if (key.length > 1) maxLevel = Math.max(maxLevel, Number(key[0]));
     if (!places.has(key)) places.set(key, []);

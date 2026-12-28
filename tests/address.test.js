@@ -26,10 +26,10 @@ test('estoque no mapa: saldo zero ou negativo não aparece', () => {
   assert.equal(maxLevel, 5);
 });
 
-test('estoque no mapa: local 625 em 1S (refeitório) fica fora, inclusive dos sem endereço', () => {
-  const rows = [row('1', 'S', { localCode: '625' }), row('0', 'S', { localCode: '625' }), row('1', 'S', { localCode: '7' }), row('1', 'A', { localCode: 625 })];
+test('estoque no mapa: local 625 em 1S (refeitório) fica fora, e sem endereço', () => {
+  const rows = [row('1', 'S', { localCode: '625' }), row('0', 'S', { localCode: '625' }), row('1', 'S', { localCode: '7' }), row('1', 'A', { localCode: 625 }), row('', '', { localCode: '625' }), row('', '', { localCode: '7' })];
   const { places, unmapped } = warehouseStock(rows);
   assert.equal(places.get('S').length, 2);
   assert.equal(places.get('1A').length, 1);
-  assert.equal(unmapped.length, 0);
+  assert.deepEqual(unmapped.map(item => item.localCode), ['7']);
 });
