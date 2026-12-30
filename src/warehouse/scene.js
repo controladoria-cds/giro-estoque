@@ -122,6 +122,10 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     bolt: standard({ color: '#d5d8da', metalness: 0.9, roughness: 0.25 }),
     line: standard({ color: '#e5ab17', roughness: 0.6 }),
     wood: standard({ color: '#b5905f' }),
+    // Nível sem item: tom apagado, para o olho ir ao que está cheio.
+    deckEmpty: standard({ color: '#b9bebf', metalness: 0.4, roughness: 0.55 }),
+    beamEmpty: standard({ color: '#c9906a', metalness: 0.3, roughness: 0.5 }),
+    faded: standard({ color: '#d3d6d4', roughness: 1 }),
     slab: standard({ color: '#8e918f' }),
     yard: standard({ color: '#a9a59c' }),
     white: standard({ roughness: 0.5, metalness: 0.15, map: ribbed('#f4f5f5', '#c9cecf', 14) }),
@@ -140,6 +144,9 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
 
   // Peças do cenário: cada uma é um Mesh temporário, juntado por material no fim.
   const parts = [];
+  // Endereço das peças em construção: '' é o prédio, 'A' a estrutura da estante, '2A' um nível.
+  let owner = '';
+  const tags = [];
   const geometries = new Map();
   function geometry(width, height, depth, radius) {
     const key = [width, height, depth, radius].map(n => n.toFixed(3)).join();
@@ -148,6 +155,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
   }
   function add(parent, mesh, cast = true) {
     mesh.castShadow = cast;
+    mesh.userData.owner = owner;
     parent.add(mesh);
     parts.push(mesh);
     return mesh;
@@ -158,7 +166,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     return add(parent, mesh);
   }
   // Com key, a plaqueta é clicável (no teclado, os botões acima da cena fazem o mesmo).
-  function label(parent, text, y, key) {
+  function label(parent, text, y, key, z = 0) {
     const element = document.createElement(key ? 'button' : 'div');
     element.className = 'view3d-tag';
     element.textContent = text;
@@ -168,8 +176,9 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
       element.addEventListener('click', () => onPick(key));
     }
     const object = new THREE.CSS2DObject(element);
-    object.position.set(0, y, 0);
+    object.position.set(0, y, z);
     parent.add(object);
+    tags.push({ element, owner });
   }
   const plateMaterials = new Map();
   const plateGeometry = new THREE.PlaneGeometry(0.56, 0.28);
@@ -275,7 +284,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
       box(group, 0.17, 0.045, 0.01, M.whiteFlat, x, y + 0.05, 0.488);
       if (rnd() > 0.35) box(group, 0.2, 0.07 + rnd() * 0.08, 0.2, pick([M.bag, M.part, M.bag]), x, y + 0.09, 0.29, 0.03);
     }
-    label(group, key, height + 0.5, key);
+    label(group, key, 0.2, key, depth / 2 + 1);
   }
 
   function rack(group, letter, { width, twoSided, kind }) {
@@ -297,8 +306,10 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     for (let level = 0; level <= maxLevel; level += 1) {
       const y = 0.14 + level * LEVEL;
       const key = `${level}${letter}`;
-      box(group, width, 0.03, DEPTH - 0.08, M.deck, 0, y, 0);
-      for (const z of [-DEPTH / 2, DEPTH / 2]) box(group, width, 0.13, 0.075, M.beam, 0, y - 0.055, z, 0.012);
+      const rows = places.get(key) ?? [];
+      owner = key;
+      box(group, width, 0.03, DEPTH - 0.08, rows.length ? M.deck : M.deckEmpty, 0, y, 0);
+      for (const z of [-DEPTH / 2, DEPTH / 2]) box(group, width, 0.13, 0.075, rows.length ? M.beam : M.beamEmpty, 0, y - 0.055, z, 0.012);
       for (let bay = 0; bay < bays; bay += 1) {
         const x = -width / 2 + (bay + 0.5) * width / bays;
         plate(group, key, x, y - 0.055, DEPTH / 2 + 0.045, 0);
@@ -306,12 +317,14 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
       }
       // A caixa de clique começa abaixo da longarina: clicar na plaqueta abre o próprio nível.
       slot(key, group, width, LEVEL - 0.04, DEPTH + 0.12, y - 0.18);
-      const rows = places.get(key) ?? [];
       // Com dois lados, o sistema não diz qual: as mesmas caixas aparecem dos dois.
       if (twoSided) { fill(group, width, y + 0.02, rows, 0.33, kind); fill(group, width, y + 0.02, rows, -0.33, kind); }
       else fill(group, width, y + 0.02, rows, 0, kind);
     }
-    label(group, letter, height + 0.6, letter);
+    owner = letter;
+    // Fileira do fundo: no alto, contra a parede. As outras, no piso à frente, sem cobrir as caixas.
+    if (group.position.z < -8) label(group, letter, height + 0.6, letter);
+    else label(group, letter, 0.2, letter, (group.rotation.y === Math.PI ? -1 : 1) * (DEPTH / 2 + 1));
   }
 
   function container3d(group, key, { width, depth }) {
@@ -352,6 +365,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     group.position.set(spec.x, 0, spec.z);
     group.rotation.y = spec.turn ?? 0;
     scene.add(group);
+    owner = letter;
     if (spec.kind === 'thin') thinRack(group, letter, spec.width);
     else rack(group, letter, spec);
   }
@@ -362,6 +376,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     group.position.set(spec.x, 0, spec.z);
     scene.add(group);
     const isContainer = key === 'Q';
+    owner = key;
     const { width, depth } = spec;
     if (isContainer) container3d(group, key, spec);
     else {
@@ -389,17 +404,19 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
   scene.updateMatrixWorld(true);
   const batches = new Map();
   for (const mesh of parts) {
-    const key = `${mesh.material.uuid}${mesh.castShadow}`;
-    if (!batches.has(key)) batches.set(key, { material: mesh.material, cast: mesh.castShadow, list: [] });
+    const key = `${mesh.material.uuid}${mesh.castShadow}${mesh.userData.owner}`;
+    if (!batches.has(key)) batches.set(key, { material: mesh.material, cast: mesh.castShadow, owner: mesh.userData.owner, list: [] });
     const shape = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
     batches.get(key).list.push(shape.applyMatrix4(mesh.matrixWorld));
     mesh.removeFromParent();
   }
-  for (const { material, cast, list } of batches.values()) {
+  const pieces = [];
+  for (const { material, cast, owner: address, list } of batches.values()) {
     const merged = new THREE.Mesh(own(THREE.mergeGeometries(list)), material);
     merged.castShadow = cast;
     merged.receiveShadow = true;
     scene.add(merged);
+    pieces.push({ mesh: merged, material, owner: address });
     list.forEach(shape => shape.dispose());
   }
   [...geometries.values(), plateGeometry].forEach(shape => shape.dispose());
@@ -438,6 +455,11 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     for (const key of marked) slots.get(key).hit.visible = false;
     marked = keys.filter(key => slots.has(key));
     for (const key of marked) slots.get(key).hit.visible = true;
+    // Com seleção, só o escolhido (e a estrutura da estante dele) fica em cor cheia.
+    const racks = new Set(marked.map(key => (RACKS[key] || AREAS[key] ? key : key.slice(1))));
+    const on = address => !marked.length || !address || marked.includes(address) || racks.has(address);
+    for (const piece of pieces) piece.mesh.material = on(piece.owner) ? piece.material : M.faded;
+    for (const tag of tags) tag.element.classList.toggle('is-faded', !on(tag.owner));
     redraw();
   }
 
