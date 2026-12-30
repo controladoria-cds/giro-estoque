@@ -25,7 +25,7 @@ App web local (Vite, JS puro, sem framework) que importa `.xlsx`/`.csv` de estoq
 `index.html` (entrada), `manifest.webmanifest` (PWA), `service-worker.js` (modelo; o build injeta `CACHE_VERSION` e `APP_SHELL`), `vite.config.js` (`base: './'`; o worker do .xlsx nunca embutido), `eslint.config.js`, `vite.panel.config.js` (modelo do painel publicado), `playwright.config.js`.
 
 ## Convenções
-- **Preview 3D (`preview-3d.html`, fora do git):** filme stretch (460338) e lacre (389329) não entram no valor total (só no preview; o app soma). Sempre que gerar o preview, rodar `node scripts/preview-total.mjs` e conferir o total. O 625 em 1S ou sem endereço já sai pela regra do app; o filme esticável 429425 entra.
+- **Preview 3D (`preview-3d.html`, fora do git):** filme stretch (460338) e lacre (389329) não entram no valor total (só no preview; o app soma). Gerar sempre com `node scripts/preview-3d.mjs [planilha.xlsx]` (já aplica o desconto via `preview-total.mjs`) e conferir o total impresso. O 625 em 1S ou sem endereço já sai pela regra do app; o filme esticável 429425 entra.
 - Aba 3D: planta em `src/warehouse/layout.js`, cena em `scene.js`, endereço (prateleira+repartição, só saldo > 0) em `analysis/address.js`; ver `src/warehouse/README.md`.
 - Textos de interface e mensagens em português do Brasil.
 - Regras de ação ficam só em `src/analysis/` (Analítico em `analitico.js`, uma função por etapa: `readRow`, `blockState`, `dataIssues`, `blockActions`, `purchaseActions`, `limitAction`); `src/analysis.js` só reexporta, e todo mundo importa dele. A UI não reimplementa regra.
