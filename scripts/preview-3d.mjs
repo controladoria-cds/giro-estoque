@@ -18,8 +18,10 @@ const extra = `<style id="apresentacao">
   :root { --topbar-h: 0px; }
   header, nav.rail, footer, #frame-notice, #data-quality, .view3d-list [data-view3d-unmapped] { display: none !important; }
   .shell, main, #workspace, .workspace, .workspace-main { max-width: none !important; margin: 0 !important; }
-  #view3d { padding: 16px 24px; }
-  .view3d-frame, .view3d-list { height: calc(100vh - 184px) !important; max-height: none !important; }
+  /* Tela cheia: sem o espaço do trilho escondido, para a cena ficar a maior possível. */
+  .shell { padding: 0 !important; }
+  #view3d { position: fixed; inset: 0; margin: 0 !important; padding: 12px 16px; overflow: auto; align-content: start; }
+  .view3d-frame, .view3d-list { height: calc(100vh - 120px) !important; max-height: none !important; }
 </style>
 <script>
   // Sem ação nem detalhes: a base do preview não tem os dados que os calculam.

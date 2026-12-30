@@ -406,12 +406,29 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
+  // Extremos do prédio e do contêiner: a vista inicial aproxima até eles quase tocarem o quadro.
+  const EDGES = [[-18.6, 0, 9.1], [15.4, 0, 9.1], [-18.6, 2.6, -11.3], [15.4, 2.6, -11.3], [-10.8, 3.9, -8.6], [22.4, 0, 0.8], [21.2, 2.8, -7.2]];
+
   function home() {
     fly = null;
-    const direction = new THREE.Vector3(0.2, 0.78, 0.66).normalize();
+    const direction = new THREE.Vector3(0.14, 0.8, 0.6).normalize();
     const half = Math.tan(16 * Math.PI / 180);
-    controls.target.set(2.4, 0.6, -0.9);
-    camera.position.copy(controls.target).addScaledVector(direction, Math.max(21.8 / (half * camera.aspect), 12.6 / half));
+    const target = controls.target.set(2, 0.6, -0.9);
+    const axis = new THREE.Vector3();
+    let distance = 50;
+    for (let pass = 0; pass < 6; pass += 1) {
+      camera.position.copy(target).addScaledVector(direction, distance);
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+      const seen = EDGES.map(point => axis.set(...point).project(camera).toArray());
+      const [left, right] = [Math.min(...seen.map(p => p[0])), Math.max(...seen.map(p => p[0]))];
+      const [bottom, top] = [Math.min(...seen.map(p => p[1])), Math.max(...seen.map(p => p[1]))];
+      // Centraliza o que aparece e corrige a distância pelo lado que aperta primeiro.
+      target.addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld, 0), (left + right) / 2 * distance * half * camera.aspect);
+      target.addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld, 1), (bottom + top) / 2 * distance * half);
+      distance *= Math.max(right - left, top - bottom) / 2 / 0.95;
+    }
+    camera.position.copy(target).addScaledVector(direction, distance);
     controls.update();
     redraw();
   }

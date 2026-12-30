@@ -37,7 +37,7 @@
 .view3d-list small { color: var(--text-muted); }
 
 @media (min-width: 1024px) {
-  .view3d-body { grid-template-columns: minmax(0, 1fr) 360px; }
+  .view3d-body { grid-template-columns: minmax(0, 1fr) 300px; }
   .view3d-frame,
   .view3d-list { height: calc(100vh - var(--topbar-h) - 200px); min-height: 420px; max-height: none; }
 }
