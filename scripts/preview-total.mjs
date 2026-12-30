@@ -1,33 +1,38 @@
 // Tira do valor total do preview 3D os itens que o usuário mandou não contar.
 // Uso, sempre depois de gerar o preview: node scripts/preview-total.mjs [arquivo.html]
+// Pode rodar de novo: o ajuste anterior é substituído, nunca descontado em dobro.
 import { readFileSync, writeFileSync } from 'node:fs';
 
+const FORA = ['460338', '389329']; // filme stretch e lacre
 const file = process.argv[2] ?? 'preview-3d.html';
-const html = readFileSync(file, 'utf8');
-if (html.includes('id="total-ajustado"')) {
-  console.log('Total já ajustado:', file);
-  process.exit(0);
-}
-const at = html.lastIndexOf('</body>');
-if (at < 0) throw new Error(`Sem </body>: ${file}`);
+const html = readFileSync(file, 'utf8').replace(/<script id="total-ajustado">[\s\S]*?<\/script>/, '');
+
+const data = JSON.parse(html.match(/<script id="panel-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+// O cabeçalho nem sempre é a 1ª linha (há planilha com linha e coluna em branco).
+const { rows, headerRow } = data.sheet;
+const [code, value, stock] = ['Cd Item', 'Vl. Saldo', 'Qtde Atual'].map(name => {
+  const index = rows[headerRow].indexOf(name);
+  if (index < 0) throw new Error(`Coluna "${name}" não encontrada: total NÃO ajustado.`);
+  return index;
+});
+const number = v => (typeof v === 'number' ? v : Number(String(v).replace(/\./g, '').replace(',', '.')) || 0);
+const found = rows.slice(headerRow + 1).filter(row => FORA.includes(String(row[code])) && number(row[stock]) > 0);
+const discount = found.reduce((sum, row) => sum + number(row[value]), 0);
+const money = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
 const extra = `<script id="total-ajustado">
-  // Pedido do usuário: filme stretch (460338) e lacre (389329) ficam fora do valor total.
   (() => {
-    const fora = ['460338', '389329'];
-    const dados = JSON.parse(document.querySelector('#panel-data').textContent);
-    const colunas = dados.sheet.rows[0];
-    const codigo = colunas.indexOf('Cd Item'), valor = colunas.indexOf('Vl. Saldo'), saldo = colunas.indexOf('Qtde Atual');
-    const numero = v => typeof v === 'number' ? v : Number(String(v).replace(/\\./g, '').replace(',', '.')) || 0;
-    const desconto = dados.sheet.rows.filter(r => fora.includes(String(r[codigo])) && numero(r[saldo]) > 0).reduce((s, r) => s + numero(r[valor]), 0);
-    let escrito = '';
+    let written = '';
     new MutationObserver(() => {
-      const alvo = document.querySelector('#view3d-total');
-      if (!alvo || !alvo.textContent || alvo.textContent === escrito) return;
-      const atual = Number(alvo.textContent.replace(/[^0-9,]/g, '').replace(',', '.'));
-      escrito = 'Valor em estoque: ' + (atual - desconto).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      alvo.textContent = escrito;
+      const total = document.querySelector('#view3d-total');
+      if (!total || !total.textContent || total.textContent === written) return;
+      const current = Number(total.textContent.replace(/[^0-9,]/g, '').replace(',', '.'));
+      written = 'Valor em estoque: ' + (current - ${discount}).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      total.textContent = written;
     }).observe(document.documentElement, { childList: true, subtree: true });
   })();
 </script>`;
+const at = html.lastIndexOf('</body>');
+if (at < 0) throw new Error(`Sem </body>: ${file}`);
 writeFileSync(file, html.slice(0, at) + extra + html.slice(at));
-console.log('Total ajustado:', file);
+console.log(`Descontado ${money(discount)} (${found.map(row => row[code]).join(', ') || 'nenhum item com saldo'}).`);
