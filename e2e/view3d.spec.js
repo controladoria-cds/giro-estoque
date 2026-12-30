@@ -18,7 +18,12 @@ test('aba 3D: busca, detalhes, estante e Esc', async ({ page }) => {
   await expect(list).toContainText('3 itens com saldo');
   await expect(list).toContainText('1 sem endereço no mapa');
 
+  await page.locator('#view3d-search').fill('ro');
+  await expect(list).toContainText('Digite ao menos 3 caracteres');
+  await page.locator('#view3d-search').fill('zzzz');
+  await expect(list).toContainText('Nada com saldo para “zzzz”');
   await page.locator('#view3d-search').fill('rolamento');
+  await expect(list).toContainText('1 endereço');
   await expect(list).toContainText('111 · 2I');
   await expect(list).toContainText('2,50 un.');
   await expect(page.locator('#view3d-total')).toHaveText(/Valor em estoque: R\$\s16,50/);
@@ -32,7 +37,7 @@ test('aba 3D: busca, detalhes, estante e Esc', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#view3d-search')).toHaveValue('');
 
-  await page.locator('#view3d-racks').getByRole('button', { name: 'I', exact: true }).click();
+  await page.locator('#view3d-racks').getByRole('button', { name: 'Estante I inteira' }).click();
   await expect(list.locator('h3')).toHaveText('Estante I · 0I a 4I');
   await expect(list).toContainText('1 item com saldo');
   await expect(list).toContainText('111 · 2I');

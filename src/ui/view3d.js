@@ -42,12 +42,17 @@ export function createView3d(ui) {
     return values.length ? itemCurrency(values.reduce((sum, value) => sum + value, 0)) : '';
   }
 
-  function showList(title, rows) {
+  // Endereço que existe na planta (o resto não tem onde marcar).
+  const onMap = key => Boolean(key && (AREAS[key] || RACKS[key] || RACKS[key.slice(1)]));
+  const announce = text => { el('#view3d-live').textContent = text; };
+
+  function showList(title, rows, extra = '') {
     shown = rows;
     const place = state.locationFilter ? ` · Local ${state.locationFilter}` : '';
     const total = money(rows);
     const value = total ? ` · ${total}` : '';
-    panel.innerHTML = `<h3>${escapeHtml(title)}</h3><p>${rows.length} ${rows.length === 1 ? 'item' : 'itens'} com saldo${escapeHtml(value + place)}</p><ul>${rows.map(itemHtml).join('')}</ul>`;
+    panel.innerHTML = `<h3>${escapeHtml(title)}</h3><p>${rows.length} ${rows.length === 1 ? 'item' : 'itens'} com saldo${escapeHtml(value + place + extra)}</p><ul>${rows.map(itemHtml).join('')}</ul>`;
+    announce(`${title}: ${rows.length} ${rows.length === 1 ? 'item' : 'itens'}`);
     panel.scrollTop = 0;
   }
 
@@ -56,6 +61,7 @@ export function createView3d(ui) {
     const place = state.locationFilter ? ` · Local ${state.locationFilter}` : '';
     const off = stock.unmapped.length;
     shown = [];
+    announce('');
     panel.innerHTML = `<h3>${total} ${total === 1 ? 'item' : 'itens'} com saldo</h3><p>${escapeHtml(`Clique num nível ou busque um item${place}`)}</p>${off ? `<button type="button" class="discreet-button" data-view3d-unmapped>${off} sem endereço no mapa</button>` : ''}`;
   }
 
@@ -64,7 +70,7 @@ export function createView3d(ui) {
 
   function fillRacks() {
     const letters = [...Object.keys(RACKS), ...Object.keys(AREAS).filter(key => !AREAS[key].onlyWithStock || stock.places.has(key))];
-    el('#view3d-racks').innerHTML = letters.map(letter => `<button type="button" data-view3d-rack="${letter}" aria-pressed="false" title="${escapeHtml(isRack(letter) ? `Estante ${letter} inteira` : placeTitle(letter))}">${letter}</button>`).join('');
+    el('#view3d-racks').innerHTML = letters.map(letter => `<button type="button" data-view3d-rack="${letter}" aria-pressed="false" title="${escapeHtml(isRack(letter) ? `Estante ${letter} inteira` : placeTitle(letter))}" aria-label="${escapeHtml(isRack(letter) ? `Estante ${letter} inteira` : placeTitle(letter))}">${letter}</button>`).join('');
   }
 
   function press(letter) {
@@ -90,11 +96,17 @@ export function createView3d(ui) {
     if (!stock) return;
     const query = normalize(search.value);
     press('');
-    if (query.length < 3) { scene?.mark([]); intro(); return; }
+    if (query.length < 3) {
+      scene?.mark([]);
+      intro();
+      if (query) panel.querySelector('p').textContent = 'Digite ao menos 3 caracteres';
+      return;
+    }
     const rows = [...stock.places.values(), stock.unmapped].flat().filter(row => normalize(`${row.sku} ${row.item}`).includes(query));
-    const keys = [...new Set(rows.map(itemAddress).filter(key => key && (AREAS[key] || RACKS[key] || RACKS[key.slice(1)])))];
+    const keys = [...new Set(rows.map(itemAddress).filter(onMap))];
     scene?.mark(keys);
-    showList('Busca', rows, ` · ${keys.length} ${keys.length === 1 ? 'endereço' : 'endereços'}`);
+    showList('Busca', rows, rows.length ? ` · ${keys.length} ${keys.length === 1 ? 'endereço' : 'endereços'}` : '');
+    if (!rows.length) panel.querySelector('p').textContent = `Nada com saldo para “${search.value.trim()}”. Confira o código${state.locationFilter ? ' ou o filtro de Local' : ''}.`;
     if (keys.length === 1) scene?.focus(keys[0]);
     else if (keys.length) scene?.home();
   }
@@ -130,6 +142,8 @@ export function createView3d(ui) {
       return;
     }
     setStatus('Montando o almoxarifado…');
+    // Um quadro para o aviso aparecer antes de a montagem travar a tela.
+    await new Promise(done => requestAnimationFrame(() => setTimeout(done)));
     try {
       const THREE = await import('../../vendor/three.bundle.js');
       if (run !== token || !visible()) return;
@@ -151,9 +165,19 @@ export function createView3d(ui) {
     if (button && stock) { search.value = ''; open(button.dataset.view3dRack); }
   });
   panel.addEventListener('click', event => {
-    if (event.target.closest('[data-view3d-unmapped]')) { showList('Sem endereço no mapa', stock.unmapped); return; }
+    if (event.target.closest('[data-view3d-unmapped]')) {
+      showList('Sem endereço no mapa', stock.unmapped);
+      const heading = panel.querySelector('h3');
+      heading.tabIndex = -1;
+      heading.focus();
+      return;
+    }
     const button = event.target.closest('[data-view3d-item]');
-    if (button) ui.openItemPanel(shown[Number(button.dataset.view3dItem)], button);
+    if (!button) return;
+    const row = shown[Number(button.dataset.view3dItem)];
+    const key = itemAddress(row);
+    if (onMap(key)) { scene?.mark([key]); scene?.focus(key); }
+    ui.openItemPanel(row, button);
   });
   // Esc volta à vista inicial (com os detalhes abertos, o Esc fecha só os detalhes).
   document.addEventListener('keydown', event => {

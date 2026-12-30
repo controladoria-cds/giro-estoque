@@ -426,7 +426,9 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
     const front = AREAS[key]
       ? new THREE.Vector3(-0.2, 0.8, 0.7)
       : new THREE.Vector3(0.2, thin ? 0.3 : wide ? 0.9 : 0.82, 0.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), found.group.rotation.y);
-    const position = target.clone().addScaledVector(front.normalize(), wide ? Math.max(13, wide * 1.7) : thin ? 9 : key === 'Q' ? 15 : 11);
+    // Quadro estreito: afasta para a estante não sair cortada.
+    const distance = (wide ? Math.max(13, wide * 1.7) : thin ? 9 : key === 'Q' ? 15 : 11) * Math.max(1, 1.4 / camera.aspect);
+    const position = target.clone().addScaledVector(front.normalize(), distance);
     const from = camera.position.clone();
     const aim = controls.target.clone();
     const started = performance.now();
@@ -446,13 +448,19 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
 
   let down = null;
   renderer.domElement.addEventListener('pointerdown', event => { down = [event.clientX, event.clientY]; fly = null; });
-  renderer.domElement.addEventListener('pointerup', event => {
-    if (!down || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 5) return;
+  function hitAt(event) {
     const bounds = renderer.domElement.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2((event.clientX - bounds.left) / bounds.width * 2 - 1, -(event.clientY - bounds.top) / bounds.height * 2 + 1), camera);
-    const found = ray.intersectObjects(hits, false)[0];
+    return ray.intersectObjects(hits, false)[0];
+  }
+  renderer.domElement.addEventListener('pointerup', event => {
+    if (!down || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 5) return;
+    const found = hitAt(event);
     if (found) onPick(found.object.userData.key);
+  });
+  renderer.domElement.addEventListener('pointermove', event => {
+    if (!event.buttons) renderer.domElement.style.cursor = hitAt(event) ? 'pointer' : '';
   });
 
   let sized = false;
