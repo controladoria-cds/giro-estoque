@@ -165,7 +165,10 @@ export function renderApp() {
                   <input id="view3d-search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar item no 3D" autocomplete="off">
                   <button id="view3d-home" class="discreet-button" type="button">Vista inicial</button>
                 </div>
-                <div id="view3d-racks" class="view3d-racks" role="group" aria-label="Ver a estante inteira"></div>
+                <div class="view3d-pick">
+                  <div id="view3d-racks" class="view3d-racks" role="group" aria-label="Ver a estante inteira"></div>
+                  <div id="view3d-levels" class="view3d-racks" role="group" aria-label="Ver um nível da estante" hidden></div>
+                </div>
                 <div class="view3d-body">
                   <div class="view3d-frame"><div id="view3d-stage" class="view3d-stage"></div><p id="view3d-status" class="view3d-status" role="status" hidden></p></div>
                   <div id="view3d-list" class="view3d-list"></div>

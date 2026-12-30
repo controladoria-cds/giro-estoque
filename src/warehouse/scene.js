@@ -10,7 +10,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
   const disposables = [];
   const own = thing => { disposables.push(thing); return thing; };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#e4e5e4');
+  scene.background = new THREE.Color();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 250);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -43,6 +43,15 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
   let pending = false;
   let movedAt = -1e9;
   let fly = null;
+
+  // Só o fundo em volta segue o tema; o almoxarifado mantém as cores.
+  const paint = () => {
+    scene.background.set(document.documentElement.dataset.theme === 'dark' ? '#2b332f' : '#e4e5e4');
+    dirty = true;
+  };
+  paint();
+  const theme = new MutationObserver(paint);
+  theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
   const redraw = () => { dirty = true; };
   controls.addEventListener('change', () => { movedAt = performance.now(); redraw(); });
 
@@ -498,6 +507,7 @@ export function createWarehouseScene(container, { THREE, places, maxLevel, onPic
   function dispose() {
     renderer.setAnimationLoop(null);
     observer.disconnect();
+    theme.disconnect();
     disposables.forEach(thing => thing.dispose?.());
     renderer.dispose();
     renderer.forceContextLoss();

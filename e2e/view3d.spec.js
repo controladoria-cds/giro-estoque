@@ -42,6 +42,12 @@ test('aba 3D: busca, detalhes, estante e Esc', async ({ page }) => {
   await expect(list).toContainText('1 item com saldo');
   await expect(list).toContainText('111 · 2I');
   await expect(list).not.toContainText('222');
+  const levels = page.locator('#view3d-levels');
+  await levels.getByRole('button', { name: 'Nível 2, 2I' }).press('Enter');
+  await expect(list.locator('h3')).toHaveText(/Endereço 2I/);
+  await expect(levels.getByRole('button', { name: 'Nível 2, 2I' })).toHaveAttribute('aria-pressed', 'true');
+  await levels.getByRole('button', { name: 'Todos os níveis' }).click();
+  await expect(list.locator('h3')).toHaveText('Estante I · 0I a 4I');
   await expect(list).not.toContainText('SEM SALDO', { ignoreCase: true });
   await page.locator('#view3d-home').click();
   await page.locator('.view3d-tag', { hasText: /^A$/ }).click();

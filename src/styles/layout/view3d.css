@@ -44,6 +44,9 @@
 
 /* Um botão por estante; a plaqueta da cena faz o mesmo. */
 .view3d-racks { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.view3d-racks[hidden] { display: none; }
+/* Níveis ao lado das estantes: mostrar a fileira não empurra a cena. */
+.view3d-pick { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
 .view3d-racks button { min-width: 40px; height: 36px; padding: 0 var(--s3); font: inherit; font-weight: 600; color: var(--text-strong); background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--r-sm); cursor: pointer; }
 .view3d-racks button:hover { background: var(--surface-hover); }
 .view3d-racks button[aria-pressed="true"] { background: var(--surface-selected); box-shadow: 0 0 0 2px var(--ring); }

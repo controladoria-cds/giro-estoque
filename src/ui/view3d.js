@@ -77,6 +77,19 @@ export function createView3d(ui) {
     for (const button of el('#view3d-racks').children) button.setAttribute('aria-pressed', String(button.dataset.view3dRack === letter));
   }
 
+  // Botões de nível da estante escolhida (teclado e prateleira fina no mouse).
+  function showLevels(letter, level = '') {
+    const group = el('#view3d-levels');
+    group.hidden = !letter;
+    if (!letter) return;
+    if (group.dataset.rack !== letter) {
+      group.dataset.rack = letter;
+      const levels = ['', ...Array.from({ length: stock.maxLevel + 1 }, (_, n) => String(n))];
+      group.innerHTML = levels.map(n => `<button type="button" data-view3d-level="${n}" aria-label="${n ? `Nível ${n}, ${n}${letter}` : 'Todos os níveis'}">${n || 'Todos'}</button>`).join('');
+    }
+    for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.view3dLevel === level));
+  }
+
   function openRack(letter) {
     const keys = Array.from({ length: stock.maxLevel + 1 }, (_, level) => `${level}${letter}`);
     scene?.mark(keys);
@@ -85,7 +98,10 @@ export function createView3d(ui) {
   }
 
   function open(key) {
-    press(RACKS[key] || AREAS[key] ? key : key.slice(1));
+    const whole = Boolean(RACKS[key] || AREAS[key]);
+    const letter = whole ? key : key.slice(1);
+    press(letter);
+    showLevels(isRack(letter) ? letter : null, whole ? '' : key.slice(0, -1));
     if (isRack(key)) { openRack(key); return; }
     scene?.mark([key]);
     scene?.focus(key);
@@ -96,6 +112,7 @@ export function createView3d(ui) {
     if (!stock) return;
     const query = normalize(search.value);
     press('');
+    showLevels(null);
     if (query.length < 3) {
       scene?.mark([]);
       intro();
@@ -114,6 +131,7 @@ export function createView3d(ui) {
   function reset() {
     search.value = '';
     press('');
+    showLevels(null);
     scene?.mark([]);
     scene?.home();
     if (stock) intro();
@@ -135,6 +153,7 @@ export function createView3d(ui) {
     const total = money([...stock.places.values(), stock.unmapped].flat());
     el('#view3d-total').textContent = total ? `Valor em estoque: ${total}` : '';
     fillRacks();
+    showLevels(null);
     search.value = '';
     intro();
     if (!['shelfCode', 'partitionCode', 'address'].some(key => ui.isMapped(key))) {
@@ -163,6 +182,10 @@ export function createView3d(ui) {
   el('#view3d-racks').addEventListener('click', event => {
     const button = event.target.closest('[data-view3d-rack]');
     if (button && stock) { search.value = ''; open(button.dataset.view3dRack); }
+  });
+  el('#view3d-levels').addEventListener('click', event => {
+    const button = event.target.closest('[data-view3d-level]');
+    if (button && stock) { search.value = ''; open(`${button.dataset.view3dLevel}${el('#view3d-levels').dataset.rack}`); }
   });
   panel.addEventListener('click', event => {
     if (event.target.closest('[data-view3d-unmapped]')) {
